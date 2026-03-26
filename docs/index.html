@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Credit Risk Engine — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04080f; --bg-card: #0c1220; --border: #1a2744; --text: #e8edf5;
+    --text-sec: #8b9cc0; --text-dim: #4a5b80; --gold: #d4a016;
+    --gold-dim: rgba(212,160,22,0.12); --green: #22c55e; --green-dim: rgba(34,197,94,0.12);
+    --red: #ef4444; --red-dim: rgba(239,68,68,0.12); --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.12); --blue: #3b82f6; --blue-dim: rgba(59,130,246,0.12);
+    --radius: 12px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Instrument Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.04; background-image: linear-gradient(rgba(212,160,22,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(212,160,22,0.3) 1px, transparent 1px); background-size: 60px 60px; }
+  .app { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 32px 24px; }
+  .hdr { margin-bottom: 36px; display: flex; align-items: flex-start; gap: 16px; }
+  .hdr-icon { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #d4a016, #22c55e); display: flex; align-items: center; justify-content: center; font-size: 26px; box-shadow: 0 0 40px rgba(212,160,22,0.2); flex-shrink: 0; }
+  .hdr h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .hdr p { color: var(--text-sec); font-size: 14px; margin-top: 4px; }
+  .hdr .tag { display: inline-flex; gap: 5px; align-items: center; background: var(--gold-dim); color: var(--gold); padding: 3px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; border: 1px solid rgba(212,160,22,0.2); margin-left: 10px; }
+  .tabs { display: flex; gap: 3px; background: var(--bg-card); border-radius: 10px; padding: 3px; border: 1px solid var(--border); margin-bottom: 28px; width: fit-content; }
+  .tab-btn { padding: 9px 18px; border-radius: 8px; border: none; background: transparent; color: var(--text-dim); font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .tab-btn:hover { color: var(--text-sec); }
+  .tab-btn.on { background: var(--gold-dim); color: var(--gold); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .metric-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; transition: all 0.3s; position: relative; }
+  .metric-card:hover { border-color: rgba(212,160,22,0.3); transform: translateY(-1px); }
+  .metric-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .metric-val { font-size: 30px; font-weight: 700; font-family: 'JetBrains Mono'; }
+  .metric-sub { font-size: 11px; color: var(--text-sec); margin-top: 3px; }
+  .metric-icon { position: absolute; top: 14px; right: 14px; font-size: 18px; opacity: 0.5; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 28px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; transition: all 0.3s; }
+  .card:hover { border-color: rgba(212,160,22,0.15); }
+  .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+  .card .sub { font-size: 11px; color: var(--text-dim); margin-bottom: 18px; }
+  .card canvas { width: 100% !important; height: 260px !important; }
+  .full { grid-column: 1 / -1; }
+  .scoring-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .form-group label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px; }
+  .form-group input, .form-group select { width: 100%; padding: 10px 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'JetBrains Mono'; font-size: 13px; outline: none; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+  .score-btn { padding: 12px 28px; background: linear-gradient(135deg, #d4a016, #b8860b); border: none; border-radius: 8px; color: #000; font-weight: 700; font-family: inherit; font-size: 14px; cursor: pointer; transition: all 0.2s; margin-top: 22px; }
+  .score-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(212,160,22,0.3); }
+  .decision-card { background: rgba(212,160,22,0.03); border: 1px solid rgba(212,160,22,0.15); border-radius: 10px; padding: 20px; margin-top: 16px; position: relative; }
+  .decision-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #d4a016, #22c55e); border-radius: 2px 2px 0 0; }
+  .decision-badge { display: inline-flex; padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono'; letter-spacing: 1px; }
+  .badge-approve { background: var(--green-dim); color: var(--green); }
+  .badge-decline { background: var(--red-dim); color: var(--red); }
+  .badge-review { background: var(--amber-dim); color: var(--amber); }
+  .risk-factors { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .rf-item { display: flex; align-items: flex-start; gap: 10px; padding: 12px; background: rgba(255,255,255,0.02); border-radius: 8px; border: 1px solid var(--border); }
+  .rf-severity { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0; margin-top: 2px; }
+  .sev-high { background: var(--red-dim); color: var(--red); }
+  .sev-medium { background: var(--amber-dim); color: var(--amber); }
+  .sev-low { background: var(--green-dim); color: var(--green); }
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th, .tbl td { padding: 10px 14px; text-align: left; font-size: 12px; }
+  .tbl th { color: var(--text-dim); font-weight: 500; text-transform: uppercase; font-size: 10px; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+  .tbl td { border-bottom: 1px solid rgba(26,39,68,0.5); color: var(--text-sec); }
+  .footer { text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
+  .footer a { color: var(--gold); text-decoration: none; }
+  @media (max-width: 768px) { .grid2 { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef } = React;
+const KPIS = [
+  { label: 'Applications', value: '1,500', sub: 'Loan application dataset', icon: '📋', color: '#3b82f6' },
+  { label: 'Default Rate', value: '24.3%', sub: '365 defaults detected', icon: '⚠️', color: '#ef4444' },
+  { label: 'ROC-AUC', value: '0.787', sub: 'Cross-validated (± 0.011)', icon: '📊', color: '#22c55e' },
+  { label: 'High-Risk Detection', value: '85%', sub: 'Top decile capture rate', icon: '🎯', color: '#d4a016' },
+];
+const APPS = [
+  { id: 'APP-4201', name: 'John Davies', amount: '£120,000', type: 'Retail', creditScore: 580, dti: 45, employment: 2, income: '£38,000', decision: 'DECLINE', prob: 72, summary: 'HIGH risk rating with 72% default probability. Low credit score, elevated DTI, and limited employment tenure create unacceptable risk.', factors: [{ factor: 'Low Credit Score', severity: 'High', detail: 'Score of 580 below 620 minimum threshold' }, { factor: 'High DTI', severity: 'High', detail: 'DTI of 45% exceeds 40% guideline' }, { factor: 'Short Employment', severity: 'Medium', detail: '2 years tenure, minimum 3 preferred for loans over £100K' }], conditions: ['Require additional collateral or personal guarantee'] },
+  { id: 'APP-3847', name: 'Emma Thompson', amount: '£45,000', type: 'Retail', creditScore: 710, dti: 28, employment: 7, income: '£52,000', decision: 'APPROVE', prob: 18, summary: 'LOW risk rating with 18% default probability. Strong credit history, stable employment, and manageable debt levels support approval.', factors: [{ factor: 'Strong Credit Score', severity: 'Low', detail: 'Score of 710 well above 620 threshold' }, { factor: 'Conservative DTI', severity: 'Low', detail: 'DTI of 28% below 40% guideline' }], conditions: ['Standard terms — no additional conditions required'] },
+  { id: 'APP-5102', name: 'Michael Chen', amount: '£85,000', type: 'Commercial', creditScore: 640, dti: 38, employment: 4, income: '£61,000', decision: 'REVIEW', prob: 42, summary: 'MODERATE risk rating with 42% default probability. Credit score meets minimum but borderline DTI warrants manual review.', factors: [{ factor: 'Borderline Credit Score', severity: 'Medium', detail: 'Score of 640 only 20 points above minimum' }, { factor: 'Elevated DTI', severity: 'Medium', detail: 'DTI of 38% approaching 40% limit' }], conditions: ['Requires senior analyst review', 'Consider requesting 2 years business financials'] },
+];
+function ChartCanvas({ config, height = 260 }) {
+  const ref = useRef(null); const chartRef = useRef(null);
+  useEffect(() => { if (chartRef.current) chartRef.current.destroy(); chartRef.current = new Chart(ref.current.getContext('2d'), config); return () => { if (chartRef.current) chartRef.current.destroy(); }; }, [config]);
+  return React.createElement('canvas', { ref: ref, style: { width: '100%', height: height + 'px' } });
+}
+const TABS = ['Portfolio Overview', 'Live Scoring', 'AI Decision Reports', 'Model Metrics'];
+function App() {
+  const [tab, setTab] = useState(0); const [selApp, setSelApp] = useState(0);
+  return React.createElement('div', { className: 'app' },
+    React.createElement('div', { className: 'hdr' },
+      React.createElement('div', { className: 'hdr-icon' }, '🏦'),
+      React.createElement('div', null,
+        React.createElement('h1', null, 'AI Credit Risk Engine ', React.createElement('span', { className: 'tag' }, 'FCA Aligned')),
+        React.createElement('p', null, 'ML credit scoring + Claude AI decision explanations — 1,500 UK loan applications'))),
+    React.createElement('div', { className: 'tabs' }, TABS.map(function(t, i) { return React.createElement('button', { key: t, className: 'tab-btn ' + (tab === i ? 'on' : ''), onClick: function() { setTab(i); } }, t); })),
+    tab === 0 && React.createElement(PortfolioTab, null),
+    tab === 1 && React.createElement(ScoringTab, null),
+    tab === 2 && React.createElement(DecisionTab, { selApp: selApp, setSelApp: setSelApp }),
+    tab === 3 && React.createElement(MetricsTab, null),
+    React.createElement('div', { className: 'footer' }, 'Built by ', React.createElement('a', { href: 'https://github.com/megghasharma', target: '_blank' }, 'Megha Sharma'), ' — MSc Business Analytics, Swansea University · Python, scikit-learn & Claude API'));
+}
+function PortfolioTab() {
+  return React.createElement(React.Fragment, null,
+    React.createElement('div', { className: 'metrics' }, KPIS.map(function(k, i) { return React.createElement('div', { className: 'metric-card', key: i }, React.createElement('div', { className: 'metric-label' }, k.label), React.createElement('div', { className: 'metric-val', style: { color: k.color } }, k.value), React.createElement('div', { className: 'metric-sub' }, k.sub), React.createElement('div', { className: 'metric-icon' }, k.icon)); })),
+    React.createElement('div', { className: 'grid2' },
+      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Risk Distribution'), React.createElement('div', { className: 'sub' }, 'Portfolio breakdown by risk category'), React.createElement(ChartCanvas, { config: { type: 'doughnut', data: { labels: ['Low Risk', 'Medium Risk', 'High Risk'], datasets: [{ data: [52, 28, 20], backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'], borderWidth: 0, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: '#8b9cc0', padding: 16 } } } } } })),
+      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Default Rate by Credit Score'), React.createElement('div', { className: 'sub' }, 'Lower scores = higher defaults'), React.createElement(ChartCanvas, { config: { type: 'bar', data: { labels: ['<550', '550-599', '600-649', '650-699', '700-749', '750+'], datasets: [{ label: 'Default %', data: [48, 35, 22, 14, 8, 3], backgroundColor: ['#ef4444','#f59e0b','#f59e0b','#22c55e','#22c55e','#22c55e'], borderRadius: 6, barThickness: 28 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80', callback: function(v) { return v + '%'; } } } } } } })),
+      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Monthly Volume'), React.createElement('div', { className: 'sub' }, 'Applications processed over 12 months'), React.createElement(ChartCanvas, { config: { type: 'line', data: { labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], datasets: [{ label: 'Approved', data: [85,92,78,105,98,110,95,102,88,115,108,120], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.05)', fill: true, tension: 0.4, borderWidth: 2 }, { label: 'Declined', data: [35,28,42,30,38,25,32,28,40,22,30,26], borderColor: '#ef4444', fill: false, tension: 0.4, borderWidth: 2, borderDash: [5,5] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } })),
+      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Loan Type Breakdown'), React.createElement('div', { className: 'sub' }, 'Volume and defaults by product'), React.createElement(ChartCanvas, { config: { type: 'bar', data: { labels: ['Retail', 'Commercial', 'Mortgage', 'Auto'], datasets: [{ label: 'Volume', data: [580, 320, 380, 220], backgroundColor: '#3b82f6', borderRadius: 6, barThickness: 24 }, { label: 'Defaults', data: [120, 95, 85, 65], backgroundColor: '#ef4444', borderRadius: 6, barThickness: 24 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } }))
+    )
+  );
+}
+function ScoringTab() {
+  const [form, setForm] = useState({ credit: 650, dti: 35, income: 50000, employment: 3, amount: 60000, type: 'Retail' });
+  const [result, setResult] = useState(null);
+  var score = function() { var base = 50; var creditAdj = (form.credit - 600) * 0.3; var dtiAdj = (40 - form.dti) * 1.2; var empAdj = Math.min(form.employment, 10) * 1.5; var prob = Math.max(5, Math.min(95, Math.round(base - creditAdj - dtiAdj - empAdj + (form.amount / form.income) * 8))); var decision = prob < 30 ? 'APPROVE' : prob < 50 ? 'REVIEW' : 'DECLINE'; setResult({ prob: prob, decision: decision }); };
+  var fields = [{ key: 'credit', label: 'Credit Score', type: 'number' }, { key: 'dti', label: 'DTI (%)', type: 'number' }, { key: 'income', label: 'Income (£)', type: 'number' }, { key: 'employment', label: 'Employment (yrs)', type: 'number' }, { key: 'amount', label: 'Loan Amount (£)', type: 'number' }];
+  return React.createElement('div', { className: 'card full', style: { maxWidth: 800, margin: '0 auto' } },
+    React.createElement('h3', null, '🎯 Live Risk Scoring'),
+    React.createElement('div', { className: 'sub' }, 'Enter applicant details for real-time risk assessment'),
+    React.createElement('div', { className: 'scoring-form' }, fields.map(function(f) { return React.createElement('div', { className: 'form-group', key: f.key }, React.createElement('label', null, f.label), React.createElement('input', { type: f.type, value: form[f.key], onChange: function(e) { var u = {}; u[f.key] = Number(e.target.value); setForm(Object.assign({}, form, u)); } })); })),
+    React.createElement('button', { className: 'score-btn', onClick: score }, '⚡ Run Risk Assessment'),
+    result && React.createElement('div', { className: 'decision-card', style: { marginTop: 20 } },
+      React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 } },
+        React.createElement('span', { className: 'decision-badge badge-' + result.decision.toLowerCase() }, result.decision),
+        React.createElement('span', { style: { fontFamily: 'JetBrains Mono', fontSize: 20, fontWeight: 700, color: result.prob > 50 ? '#ef4444' : result.prob > 30 ? '#f59e0b' : '#22c55e' } }, result.prob + '% Default Probability')),
+      React.createElement('div', { style: { fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.6 } }, 'Based on credit score ' + form.credit + ', DTI ' + form.dti + '%, and ' + form.employment + ' years employment. ' + (result.decision === 'APPROVE' ? 'Meets all underwriting criteria.' : result.decision === 'REVIEW' ? 'Borderline metrics warrant manual review.' : 'Risk factors exceed acceptable thresholds.')))
+  );
+}
+function DecisionTab(props) {
+  var selApp = props.selApp, setSelApp = props.setSelApp; var app = APPS[selApp];
+  return React.createElement('div', { className: 'card full' },
+    React.createElement('h3', null, '🤖 Claude AI — Decision Report Generator'),
+    React.createElement('div', { className: 'sub' }, 'Select a loan application to view the AI-generated FCA-aligned decision report'),
+    React.createElement('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 } }, APPS.map(function(a, i) { return React.createElement('button', { key: i, className: 'tab-btn ' + (selApp === i ? 'on' : ''), onClick: function() { setSelApp(i); }, style: { border: '1px solid var(--border)', borderRadius: 8 } }, a.id + ' · ' + a.name + ' · ' + a.decision); })),
+    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 } }, [{ l: 'Amount', v: app.amount }, { l: 'Credit Score', v: app.creditScore }, { l: 'DTI', v: app.dti + '%' }, { l: 'Employment', v: app.employment + ' yrs' }, { l: 'Income', v: app.income }, { l: 'Type', v: app.type }].map(function(m, i) { return React.createElement('div', { key: i, style: { background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' } }, React.createElement('div', { style: { fontSize: 10, color: 'var(--text-dim)', marginBottom: 3 } }, m.l), React.createElement('div', { style: { fontSize: 16, fontWeight: 700, fontFamily: 'JetBrains Mono' } }, m.v)); })),
+    React.createElement('div', { className: 'decision-card' },
+      React.createElement('div', { style: { fontSize: 10, color: 'var(--gold)', fontWeight: 600, marginBottom: 10, fontFamily: 'JetBrains Mono' } }, '✦ CLAUDE AI CREDIT DECISION'),
+      React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 } }, React.createElement('span', { className: 'decision-badge badge-' + app.decision.toLowerCase() }, app.decision), React.createElement('span', { style: { fontFamily: 'JetBrains Mono', fontSize: 18, fontWeight: 700, color: app.prob > 50 ? '#ef4444' : app.prob > 30 ? '#f59e0b' : '#22c55e' } }, app.prob + '% Default Probability')),
+      React.createElement('div', { style: { fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.7, marginBottom: 16 } }, app.summary),
+      React.createElement('div', { style: { fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 8 } }, 'RISK FACTORS'),
+      React.createElement('div', { className: 'risk-factors' }, app.factors.map(function(f, i) { return React.createElement('div', { className: 'rf-item', key: i }, React.createElement('span', { className: 'rf-severity sev-' + f.severity.toLowerCase() }, f.severity), React.createElement('div', null, React.createElement('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 3 } }, f.factor), React.createElement('div', { style: { fontSize: 12, color: 'var(--text-dim)' } }, f.detail))); })),
+      React.createElement('div', { style: { marginTop: 14, fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 6 } }, 'CONDITIONS'),
+      app.conditions.map(function(c, i) { return React.createElement('div', { key: i, style: { fontSize: 12, color: 'var(--text-dim)', padding: '6px 0', display: 'flex', gap: 8 } }, React.createElement('span', { style: { color: 'var(--gold)' } }, '▸'), ' ' + c); })
+    )
+  );
+}
+function MetricsTab() {
+  return React.createElement('div', { className: 'grid2' },
+    React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'ROC Curve'), React.createElement('div', { className: 'sub' }, 'Model discrimination performance'), React.createElement(ChartCanvas, { config: { type: 'line', data: { labels: Array.from({ length: 11 }, function(_, i) { return (i / 10).toFixed(1); }), datasets: [{ label: 'Log Reg (0.750)', data: [0, 0.30, 0.48, 0.60, 0.70, 0.77, 0.83, 0.88, 0.93, 0.97, 1.0], borderColor: '#d4a016', backgroundColor: 'rgba(212,160,22,0.08)', fill: true, tension: 0.4, borderWidth: 2 }, { label: 'Random Forest', data: [0, 0.28, 0.45, 0.58, 0.68, 0.75, 0.81, 0.86, 0.91, 0.96, 1.0], borderColor: '#3b82f6', fill: false, tension: 0.4, borderWidth: 2, borderDash: [5,5] }, { label: 'Random', data: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], borderColor: '#4a5b80', fill: false, borderWidth: 1, borderDash: [8,4] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0', font: { size: 11 } } } }, scales: { x: { title: { display: true, text: 'FPR', color: '#4a5b80' }, grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } }, y: { title: { display: true, text: 'TPR', color: '#4a5b80' }, grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } })),
+    React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Model Comparison'), React.createElement('div', { className: 'sub' }, 'Cross-validated performance metrics'), React.createElement('table', { className: 'tbl' }, React.createElement('thead', null, React.createElement('tr', null, React.createElement('th', null, 'Model'), React.createElement('th', null, 'ROC-AUC'), React.createElement('th', null, 'CV Score'), React.createElement('th', null, 'Capture'))), React.createElement('tbody', null, React.createElement('tr', null, React.createElement('td', { style: { color: '#d4a016', fontWeight: 600 } }, 'Logistic Regression ★'), React.createElement('td', { style: { color: '#d4a016' } }, '0.750'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.787 ± 0.011'), React.createElement('td', null, '85%')), React.createElement('tr', null, React.createElement('td', null, 'Random Forest'), React.createElement('td', null, '0.738'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.752 ± 0.018'), React.createElement('td', null, '81%')), React.createElement('tr', null, React.createElement('td', null, 'Gradient Boosting'), React.createElement('td', null, '0.725'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.741 ± 0.022'), React.createElement('td', null, '79%')))), React.createElement('div', { style: { marginTop: 18, padding: '12px 14px', background: 'rgba(212,160,22,0.04)', borderRadius: 8, border: '1px solid rgba(212,160,22,0.1)' } }, React.createElement('div', { style: { fontSize: 11, fontWeight: 600, color: 'var(--gold)', marginBottom: 5 } }, 'Regulatory Note'), React.createElement('div', { style: { fontSize: 11, color: 'var(--text-dim)', lineHeight: 1.5 } }, 'Logistic Regression selected for production due to superior interpretability (FCA compliance) and lowest CV variance.')))
+  );
+}
+ReactDOM.render(React.createElement(App), document.getElementById('root'));
+</script>
+</body>
+</html>
