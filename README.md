@@ -1,5 +1,8 @@
 # 🏦 AI Credit Risk Scoring Engine
 
+> 🌐 **[View Live Interactive Dashboard](https://megghasharma.github.io/credit-risk-ai/)** — Explore portfolio analytics, live scoring, AI decision reports & model metrics
+
+
 > ML-powered credit risk assessment with AI-generated decision explanations using Claude API.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
