@@ -3,11 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Credit Risk Engine — Dashboard</title>
+<title>Credit Risk Scoring Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="dashboard_data.js"></script>
+<script src="scorer.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -69,7 +71,30 @@
   .tbl td { border-bottom: 1px solid rgba(26,39,68,0.5); color: var(--text-sec); }
   .footer { text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
   .footer a { color: var(--gold); text-decoration: none; }
-  @media (max-width: 768px) { .grid2 { grid-template-columns: 1fr; } .metrics { grid-template-columns: repeat(2, 1fr); } }
+  .notice { margin-bottom: 24px; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(212,160,22,0.3); background: var(--gold-dim); color: var(--text-sec); font-size: 13px; line-height: 1.6; }
+  .notice b { color: var(--gold); }
+  .notice code, .sub code { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .grid2 > * { min-width: 0; }
+  .chart-box { position: relative; height: 280px; }
+  .card .chart-box canvas { height: 100% !important; }
+  .table-wrap { overflow-x: auto; }
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .tile { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .tile .k { font-size: 10px; color: var(--text-dim); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tile .v { font-size: 14px; font-family: 'JetBrains Mono', monospace; }
+  .contrib { display: grid; grid-template-columns: 170px 1fr 60px; gap: 8px; align-items: center; font-size: 12px; margin: 4px 0; }
+  .contrib .name { font-family: 'JetBrains Mono', monospace; color: var(--text-sec); overflow: hidden; text-overflow: ellipsis; }
+  .contrib .track { position: relative; height: 10px; background: rgba(255,255,255,0.03); border-radius: 5px; }
+  .contrib .bar { position: absolute; top: 0; height: 10px; border-radius: 5px; }
+  .contrib .val { font-family: 'JetBrains Mono', monospace; color: var(--text-sec); text-align: right; }
+  @media (max-width: 768px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .app { padding: 24px 16px; }
+    .tabs { width: auto; max-width: 100%; overflow-x: auto; }
+    .tab-btn { white-space: nowrap; }
+    .contrib { grid-template-columns: 120px 1fr 50px; }
+  }
 </style>
 </head>
 <body>
@@ -77,91 +102,155 @@
 <div id="root"></div>
 <script type="text/babel">
 const { useState, useEffect, useRef } = React;
-const KPIS = [
-  { label: 'Applications', value: '1,500', sub: 'Loan application dataset', icon: '📋', color: '#3b82f6' },
-  { label: 'Default Rate', value: '24.3%', sub: '365 defaults detected', icon: '⚠️', color: '#ef4444' },
-  { label: 'ROC-AUC', value: '0.787', sub: 'Cross-validated (± 0.011)', icon: '📊', color: '#22c55e' },
-  { label: 'High-Risk Detection', value: '85%', sub: 'Top decile capture rate', icon: '🎯', color: '#d4a016' },
-];
-const APPS = [
-  { id: 'APP-4201', name: 'John Davies', amount: '£120,000', type: 'Retail', creditScore: 580, dti: 45, employment: 2, income: '£38,000', decision: 'DECLINE', prob: 72, summary: 'HIGH risk rating with 72% default probability. Low credit score, elevated DTI, and limited employment tenure create unacceptable risk.', factors: [{ factor: 'Low Credit Score', severity: 'High', detail: 'Score of 580 below 620 minimum threshold' }, { factor: 'High DTI', severity: 'High', detail: 'DTI of 45% exceeds 40% guideline' }, { factor: 'Short Employment', severity: 'Medium', detail: '2 years tenure, minimum 3 preferred for loans over £100K' }], conditions: ['Require additional collateral or personal guarantee'] },
-  { id: 'APP-3847', name: 'Emma Thompson', amount: '£45,000', type: 'Retail', creditScore: 710, dti: 28, employment: 7, income: '£52,000', decision: 'APPROVE', prob: 18, summary: 'LOW risk rating with 18% default probability. Strong credit history, stable employment, and manageable debt levels support approval.', factors: [{ factor: 'Strong Credit Score', severity: 'Low', detail: 'Score of 710 well above 620 threshold' }, { factor: 'Conservative DTI', severity: 'Low', detail: 'DTI of 28% below 40% guideline' }], conditions: ['Standard terms — no additional conditions required'] },
-  { id: 'APP-5102', name: 'Michael Chen', amount: '£85,000', type: 'Commercial', creditScore: 640, dti: 38, employment: 4, income: '£61,000', decision: 'REVIEW', prob: 42, summary: 'MODERATE risk rating with 42% default probability. Credit score meets minimum but borderline DTI warrants manual review.', factors: [{ factor: 'Borderline Credit Score', severity: 'Medium', detail: 'Score of 640 only 20 points above minimum' }, { factor: 'Elevated DTI', severity: 'Medium', detail: 'DTI of 38% approaching 40% limit' }], conditions: ['Requires senior analyst review', 'Consider requesting 2 years business financials'] },
-];
-function ChartCanvas({ config, height = 260 }) {
-  const ref = useRef(null); const chartRef = useRef(null);
-  useEffect(() => { if (chartRef.current) chartRef.current.destroy(); chartRef.current = new Chart(ref.current.getContext('2d'), config); return () => { if (chartRef.current) chartRef.current.destroy(); }; }, [config]);
-  return React.createElement('canvas', { ref: ref, style: { width: '100%', height: height + 'px' } });
+const D = window.DASHBOARD_DATA;
+const O = D.overview;
+Chart.defaults.animation = false;
+const AX = { grid: { color: 'rgba(26,39,68,0.6)' }, ticks: { color: '#8b9cc0' } };
+const gbp = v => '£' + Math.round(v).toLocaleString('en-GB');
+const riskLevel = p => p > 0.6 ? 'HIGH' : p > 0.3 ? 'MEDIUM' : 'LOW';
+const riskColour = r => r === 'HIGH' ? '#ef4444' : r === 'MEDIUM' ? '#f59e0b' : '#22c55e';
+const recClass = r => r === 'DECLINE' ? 'badge-decline' : r === 'APPROVE' ? 'badge-approve' : 'badge-review';
+
+function ChartBox({ config, height }) {
+  const ref = useRef(null);
+  useEffect(() => { const c = new Chart(ref.current.getContext('2d'), config); return () => c.destroy(); }, [config]);
+  return <div className="chart-box" style={{ height: (height || 280) + 'px' }}><canvas ref={ref} /></div>;
 }
-const TABS = ['Portfolio Overview', 'Live Scoring', 'AI Decision Reports', 'Model Metrics'];
+
+function rateBar(rows, colour, horizontal) {
+  return { type: 'bar', data: { labels: rows.map(r => r.label), datasets: [{ label: 'Default rate', data: rows.map(r => r.rate), backgroundColor: rows.map(r => r.rate > O.default_rate ? '#ef4444' : colour), borderRadius: 5 }] },
+    options: { indexAxis: horizontal ? 'y' : 'x', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw + '% of ' + rows[c.dataIndex].n + ' applications' } } },
+      scales: { [horizontal ? 'x' : 'y']: { ...AX, beginAtZero: true, ticks: { color: '#8b9cc0', callback: v => v + '%' } }, [horizontal ? 'y' : 'x']: { grid: { display: false }, ticks: { color: '#8b9cc0' } } } } };
+}
+
+const TABS = ['Portfolio', 'Live scoring', 'Example reports', 'Model performance'];
+
 function App() {
-  const [tab, setTab] = useState(0); const [selApp, setSelApp] = useState(0);
-  return React.createElement('div', { className: 'app' },
-    React.createElement('div', { className: 'hdr' },
-      React.createElement('div', { className: 'hdr-icon' }, '🏦'),
-      React.createElement('div', null,
-        React.createElement('h1', null, 'AI Credit Risk Engine ', React.createElement('span', { className: 'tag' }, 'FCA Aligned')),
-        React.createElement('p', null, 'ML credit scoring + Claude AI decision explanations — 1,500 UK loan applications'))),
-    React.createElement('div', { className: 'tabs' }, TABS.map(function(t, i) { return React.createElement('button', { key: t, className: 'tab-btn ' + (tab === i ? 'on' : ''), onClick: function() { setTab(i); } }, t); })),
-    tab === 0 && React.createElement(PortfolioTab, null),
-    tab === 1 && React.createElement(ScoringTab, null),
-    tab === 2 && React.createElement(DecisionTab, { selApp: selApp, setSelApp: setSelApp }),
-    tab === 3 && React.createElement(MetricsTab, null),
-    React.createElement('div', { className: 'footer' }, 'Built by ', React.createElement('a', { href: 'https://github.com/megghasharma', target: '_blank' }, 'Megha Sharma'), ' — MSc Business Analytics, Swansea University · Python, scikit-learn & Claude API'));
+  const [tab, setTab] = useState(0);
+  return (
+    <div className="app">
+      <div className="hdr"><div className="hdr-icon">🏦</div><div>
+        <h1>Credit Risk Scoring <span className="tag">Synthetic data</span></h1>
+        <p>Logistic regression default model with plain-English decision reports, on 1,500 synthetic UK small-business loan applications</p>
+      </div></div>
+      <div className="notice"><b>About this page.</b> A static dashboard for a portfolio project. Every figure is computed from <code>data/loan_applications.csv</code> (synthetic data from <code>data/generate_data.py</code>) and the training code by <code>docs/build_dashboard_data.py</code>. It is not a lending system and has not been checked against any regulatory standard.</div>
+      <div className="tabs">{TABS.map((t, i) => <button key={t} className={'tab-btn ' + (tab === i ? 'on' : '')} onClick={() => setTab(i)}>{t}</button>)}</div>
+      {tab === 0 && <PortfolioTab />}
+      {tab === 1 && <ScoringTab />}
+      {tab === 2 && <ReportsTab />}
+      {tab === 3 && <ModelTab />}
+      <div className="footer">Built by <a href="https://github.com/megghasharma" target="_blank" rel="noopener">Megha Sharma</a>, MSc Management (Business Analytics), Swansea University · Python, scikit-learn, Streamlit, Claude API · <a href="https://github.com/megghasharma/credit-risk-ai" target="_blank" rel="noopener">Source code</a></div>
+    </div>
+  );
 }
+
 function PortfolioTab() {
-  return React.createElement(React.Fragment, null,
-    React.createElement('div', { className: 'metrics' }, KPIS.map(function(k, i) { return React.createElement('div', { className: 'metric-card', key: i }, React.createElement('div', { className: 'metric-label' }, k.label), React.createElement('div', { className: 'metric-val', style: { color: k.color } }, k.value), React.createElement('div', { className: 'metric-sub' }, k.sub), React.createElement('div', { className: 'metric-icon' }, k.icon)); })),
-    React.createElement('div', { className: 'grid2' },
-      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Risk Distribution'), React.createElement('div', { className: 'sub' }, 'Portfolio breakdown by risk category'), React.createElement(ChartCanvas, { config: { type: 'doughnut', data: { labels: ['Low Risk', 'Medium Risk', 'High Risk'], datasets: [{ data: [52, 28, 20], backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'], borderWidth: 0, borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: '#8b9cc0', padding: 16 } } } } } })),
-      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Default Rate by Credit Score'), React.createElement('div', { className: 'sub' }, 'Lower scores = higher defaults'), React.createElement(ChartCanvas, { config: { type: 'bar', data: { labels: ['<550', '550-599', '600-649', '650-699', '700-749', '750+'], datasets: [{ label: 'Default %', data: [48, 35, 22, 14, 8, 3], backgroundColor: ['#ef4444','#f59e0b','#f59e0b','#22c55e','#22c55e','#22c55e'], borderRadius: 6, barThickness: 28 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80', callback: function(v) { return v + '%'; } } } } } } })),
-      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Monthly Volume'), React.createElement('div', { className: 'sub' }, 'Applications processed over 12 months'), React.createElement(ChartCanvas, { config: { type: 'line', data: { labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], datasets: [{ label: 'Approved', data: [85,92,78,105,98,110,95,102,88,115,108,120], borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.05)', fill: true, tension: 0.4, borderWidth: 2 }, { label: 'Declined', data: [35,28,42,30,38,25,32,28,40,22,30,26], borderColor: '#ef4444', fill: false, tension: 0.4, borderWidth: 2, borderDash: [5,5] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } })),
-      React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Loan Type Breakdown'), React.createElement('div', { className: 'sub' }, 'Volume and defaults by product'), React.createElement(ChartCanvas, { config: { type: 'bar', data: { labels: ['Retail', 'Commercial', 'Mortgage', 'Auto'], datasets: [{ label: 'Volume', data: [580, 320, 380, 220], backgroundColor: '#3b82f6', borderRadius: 6, barThickness: 24 }, { label: 'Defaults', data: [120, 95, 85, 65], backgroundColor: '#ef4444', borderRadius: 6, barThickness: 24 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0' } } }, scales: { x: { grid: { display: false }, ticks: { color: '#4a5b80' } }, y: { grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } }))
-    )
-  );
+  const kpis = [
+    { label: 'Applications', value: O.applications.toLocaleString('en-GB'), sub: 'Synthetic small-business loans', color: '#3b82f6' },
+    { label: 'Default rate', value: O.default_rate + '%', sub: O.defaults + ' defaults', color: '#ef4444' },
+    { label: 'Test ROC-AUC', value: O.test_roc_auc.toFixed(3), sub: 'Cross-validated ' + O.cv_mean.toFixed(3) + ' ± ' + O.cv_std.toFixed(3), color: '#d4a016' },
+    { label: 'Top 10% by risk', value: O.top10_capture + '%', sub: 'of test-set defaults (' + O.max_top10 + '% is the maximum possible)', color: '#22c55e' },
+  ];
+  const w = D.weights;
+  const weightConfig = { type: 'bar', data: { labels: w.map(x => x.feature), datasets: [{ data: w.map(x => x.value), backgroundColor: w.map(x => x.value > 0 ? '#ef4444' : '#22c55e'), borderRadius: 4 }] },
+    options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: AX, y: { grid: { display: false }, ticks: { color: '#8b9cc0', font: { family: 'JetBrains Mono', size: 11 } } } } } };
+  return (<>
+    <div className="metrics">{kpis.map((k, i) => <div className="metric-card" key={i}><div className="metric-label">{k.label}</div><div className="metric-val" style={{ color: k.color }}>{k.value}</div><div className="metric-sub">{k.sub}</div></div>)}</div>
+    <div className="grid2">
+      <div className="card"><h3>Default rate by credit score</h3><div className="sub">Red bars are above the overall rate of {O.default_rate}%</div><ChartBox config={rateBar(D.score_bands, '#3b82f6')} /></div>
+      <div className="card"><h3>What the model weighs most</h3><div className="sub">Logistic regression coefficients on standardised features. Red raises predicted risk, green lowers it. Related features (such as credit score and the composite risk score) share weight, so read them together.</div><ChartBox config={weightConfig} /></div>
+      <div className="card"><h3>Default rate by sector</h3><div className="sub">Sector is not part of how the synthetic defaults were generated, so these gaps are noise</div><ChartBox config={rateBar(D.sectors, '#3b82f6', true)} /></div>
+      <div className="card"><h3>Risk band in the data</h3><div className="sub">Bands set by the data generator from its own default probability, not by the model</div>
+        <div className="table-wrap"><table className="tbl"><thead><tr><th>Band</th><th>Applications</th><th>Share</th><th>Default rate</th></tr></thead>
+        <tbody>{D.risk_bands.map(b => <tr key={b.label}><td>{b.label}</td><td>{b.n.toLocaleString('en-GB')}</td><td>{(b.n / O.applications * 100).toFixed(1)}%</td><td>{b.rate}%</td></tr>)}</tbody></table></div></div>
+    </div>
+  </>);
 }
+
+const FIELDS = [
+  ['annual_income_gbp', 'Annual income (£)', 'number', 1000], ['loan_amount_gbp', 'Loan amount (£)', 'number', 1000],
+  ['credit_score', 'Credit score', 'number', 1], ['debt_to_income', 'Debt-to-income (0 to 0.6)', 'number', 0.01],
+  ['loan_to_value', 'Loan-to-value (0 to 1)', 'number', 0.01], ['collateral_coverage', 'Collateral coverage (0 to 1.2)', 'number', 0.05],
+  ['employment_years', 'Employment (years)', 'number', 0.5], ['years_in_business', 'Years in business', 'number', 1],
+  ['num_credit_lines', 'Credit lines', 'number', 1], ['delinquencies_2y', 'Delinquencies (2 years)', 'number', 1],
+];
+
 function ScoringTab() {
-  const [form, setForm] = useState({ credit: 650, dti: 35, income: 50000, employment: 3, amount: 60000, type: 'Retail' });
-  const [result, setResult] = useState(null);
-  var score = function() { var base = 50; var creditAdj = (form.credit - 600) * 0.3; var dtiAdj = (40 - form.dti) * 1.2; var empAdj = Math.min(form.employment, 10) * 1.5; var prob = Math.max(5, Math.min(95, Math.round(base - creditAdj - dtiAdj - empAdj + (form.amount / form.income) * 8))); var decision = prob < 30 ? 'APPROVE' : prob < 50 ? 'REVIEW' : 'DECLINE'; setResult({ prob: prob, decision: decision }); };
-  var fields = [{ key: 'credit', label: 'Credit Score', type: 'number' }, { key: 'dti', label: 'DTI (%)', type: 'number' }, { key: 'income', label: 'Income (£)', type: 'number' }, { key: 'employment', label: 'Employment (yrs)', type: 'number' }, { key: 'amount', label: 'Loan Amount (£)', type: 'number' }];
-  return React.createElement('div', { className: 'card full', style: { maxWidth: 800, margin: '0 auto' } },
-    React.createElement('h3', null, '🎯 Live Risk Scoring'),
-    React.createElement('div', { className: 'sub' }, 'Enter applicant details for real-time risk assessment'),
-    React.createElement('div', { className: 'scoring-form' }, fields.map(function(f) { return React.createElement('div', { className: 'form-group', key: f.key }, React.createElement('label', null, f.label), React.createElement('input', { type: f.type, value: form[f.key], onChange: function(e) { var u = {}; u[f.key] = Number(e.target.value); setForm(Object.assign({}, form, u)); } })); })),
-    React.createElement('button', { className: 'score-btn', onClick: score }, '⚡ Run Risk Assessment'),
-    result && React.createElement('div', { className: 'decision-card', style: { marginTop: 20 } },
-      React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 16, marginBottom: 12 } },
-        React.createElement('span', { className: 'decision-badge badge-' + result.decision.toLowerCase() }, result.decision),
-        React.createElement('span', { style: { fontFamily: 'JetBrains Mono', fontSize: 20, fontWeight: 700, color: result.prob > 50 ? '#ef4444' : result.prob > 30 ? '#f59e0b' : '#22c55e' } }, result.prob + '% Default Probability')),
-      React.createElement('div', { style: { fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.6 } }, 'Based on credit score ' + form.credit + ', DTI ' + form.dti + '%, and ' + form.employment + ' years employment. ' + (result.decision === 'APPROVE' ? 'Meets all underwriting criteria.' : result.decision === 'REVIEW' ? 'Borderline metrics warrant manual review.' : 'Risk factors exceed acceptable thresholds.')))
-  );
+  const S = D.scorer;
+  const [a, setA] = useState({ annual_income_gbp: 60000, loan_amount_gbp: 100000, credit_score: 680, debt_to_income: 0.25, loan_to_value: 0.25, collateral_coverage: 0.8, employment_years: 5, years_in_business: 5, num_credit_lines: 4, delinquencies_2y: 0, has_mortgage: 0, loan_purpose: 'Business Expansion', business_sector: 'Agriculture' });
+  if (!S) return <div className="card">Live scoring needs the deployed model to be a logistic regression pipeline.</div>;
+  const set = (k, v) => setA(Object.assign({}, a, { [k]: v }));
+  let prob = null, contribs = [];
+  try {
+    prob = window.scoreApplication(a, S);
+    const f = Object.assign({}, a);
+    f.income_to_loan = a.annual_income_gbp / (a.loan_amount_gbp + 1);
+    f.collateral_gap = a.collateral_coverage - a.loan_to_value;
+    f.risk_composite = Math.round(((850 - a.credit_score) / 550 * 0.3 + a.debt_to_income * 0.3 + a.delinquencies_2y / 5 * 0.2 + Math.min(Math.max(1 - a.collateral_coverage, 0), 1) * 0.2) * 1e4) / 1e4;
+    f.purpose_enc = S.purpose_codes[a.loan_purpose]; f.sector_enc = S.sector_codes[a.business_sector];
+    contribs = S.features.map((n, i) => ({ name: n, v: S.coef[i] * (f[n] - S.mean[i]) / S.scale[i] })).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 6);
+  } catch (e) { prob = null; }
+  const maxAbs = Math.max(0.5, ...contribs.map(c => Math.abs(c.v)));
+  const risk = prob === null ? null : riskLevel(prob);
+  return (<div className="card" style={{ maxWidth: 900, margin: '0 auto' }}>
+    <h3>Live scoring</h3>
+    <div className="sub">Runs the deployed logistic regression in your browser, using the exported scaler and coefficients. It gives the same probability as the Python model (checked by <code>docs/check_scorer_parity.py</code>).</div>
+    <div className="scoring-form">
+      {FIELDS.map(([k, label, type, step]) => <div className="form-group" key={k}><label>{label}</label><input type={type} step={step} value={a[k]} onChange={e => set(k, Number(e.target.value))} /></div>)}
+      <div className="form-group"><label>Has mortgage</label><select value={a.has_mortgage} onChange={e => set('has_mortgage', Number(e.target.value))}><option value={0}>No</option><option value={1}>Yes</option></select></div>
+      <div className="form-group"><label>Loan purpose</label><select value={a.loan_purpose} onChange={e => set('loan_purpose', e.target.value)}>{Object.keys(S.purpose_codes).map(p => <option key={p}>{p}</option>)}</select></div>
+      <div className="form-group"><label>Business sector</label><select value={a.business_sector} onChange={e => set('business_sector', e.target.value)}>{Object.keys(S.sector_codes).map(p => <option key={p}>{p}</option>)}</select></div>
+    </div>
+    {prob !== null && <div className="decision-card">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 14, flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: 'JetBrains Mono', fontSize: 24, fontWeight: 700, color: riskColour(risk) }}>{(prob * 100).toFixed(1)}%</span>
+        <span style={{ color: 'var(--text-sec)', fontSize: 13 }}>predicted default probability · {risk} risk (bands: over 60% high, over 30% medium)</span>
+      </div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 8 }}>LARGEST CONTRIBUTIONS TO THE SCORE (LOG-ODDS, AGAINST AN AVERAGE APPLICATION)</div>
+      {contribs.map(c => <div className="contrib" key={c.name}><div className="name">{c.name}</div><div className="track"><div className="bar" style={{ left: c.v < 0 ? (50 - Math.abs(c.v) / maxAbs * 50) + '%' : '50%', width: (Math.abs(c.v) / maxAbs * 50) + '%', background: c.v > 0 ? '#ef4444' : '#22c55e' }} /></div><div className="val">{(c.v > 0 ? '+' : '') + c.v.toFixed(2)}</div></div>)}
+    </div>}
+  </div>);
 }
-function DecisionTab(props) {
-  var selApp = props.selApp, setSelApp = props.setSelApp; var app = APPS[selApp];
-  return React.createElement('div', { className: 'card full' },
-    React.createElement('h3', null, '🤖 Claude AI — Decision Report Generator'),
-    React.createElement('div', { className: 'sub' }, 'Select a loan application to view the AI-generated FCA-aligned decision report'),
-    React.createElement('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 20 } }, APPS.map(function(a, i) { return React.createElement('button', { key: i, className: 'tab-btn ' + (selApp === i ? 'on' : ''), onClick: function() { setSelApp(i); }, style: { border: '1px solid var(--border)', borderRadius: 8 } }, a.id + ' · ' + a.name + ' · ' + a.decision); })),
-    React.createElement('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginBottom: 16 } }, [{ l: 'Amount', v: app.amount }, { l: 'Credit Score', v: app.creditScore }, { l: 'DTI', v: app.dti + '%' }, { l: 'Employment', v: app.employment + ' yrs' }, { l: 'Income', v: app.income }, { l: 'Type', v: app.type }].map(function(m, i) { return React.createElement('div', { key: i, style: { background: 'rgba(255,255,255,0.02)', border: '1px solid var(--border)', borderRadius: 8, padding: '10px 12px' } }, React.createElement('div', { style: { fontSize: 10, color: 'var(--text-dim)', marginBottom: 3 } }, m.l), React.createElement('div', { style: { fontSize: 16, fontWeight: 700, fontFamily: 'JetBrains Mono' } }, m.v)); })),
-    React.createElement('div', { className: 'decision-card' },
-      React.createElement('div', { style: { fontSize: 10, color: 'var(--gold)', fontWeight: 600, marginBottom: 10, fontFamily: 'JetBrains Mono' } }, '✦ CLAUDE AI CREDIT DECISION'),
-      React.createElement('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 } }, React.createElement('span', { className: 'decision-badge badge-' + app.decision.toLowerCase() }, app.decision), React.createElement('span', { style: { fontFamily: 'JetBrains Mono', fontSize: 18, fontWeight: 700, color: app.prob > 50 ? '#ef4444' : app.prob > 30 ? '#f59e0b' : '#22c55e' } }, app.prob + '% Default Probability')),
-      React.createElement('div', { style: { fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.7, marginBottom: 16 } }, app.summary),
-      React.createElement('div', { style: { fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 8 } }, 'RISK FACTORS'),
-      React.createElement('div', { className: 'risk-factors' }, app.factors.map(function(f, i) { return React.createElement('div', { className: 'rf-item', key: i }, React.createElement('span', { className: 'rf-severity sev-' + f.severity.toLowerCase() }, f.severity), React.createElement('div', null, React.createElement('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 3 } }, f.factor), React.createElement('div', { style: { fontSize: 12, color: 'var(--text-dim)' } }, f.detail))); })),
-      React.createElement('div', { style: { marginTop: 14, fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 6 } }, 'CONDITIONS'),
-      app.conditions.map(function(c, i) { return React.createElement('div', { key: i, style: { fontSize: 12, color: 'var(--text-dim)', padding: '6px 0', display: 'flex', gap: 8 } }, React.createElement('span', { style: { color: 'var(--gold)' } }, '▸'), ' ' + c); })
-    )
-  );
+
+function ReportsTab() {
+  const [i, setI] = useState(0);
+  const e = D.examples[i], a = e.application, r = e.report;
+  const tiles = [['Loan amount', gbp(a.loan_amount_gbp)], ['Annual income', gbp(a.annual_income_gbp)], ['Credit score', a.credit_score], ['Debt-to-income', (a.debt_to_income * 100).toFixed(1) + '%'], ['Loan-to-value', (a.loan_to_value * 100).toFixed(1) + '%'], ['Collateral', (a.collateral_coverage * 100).toFixed(0) + '%'], ['Delinquencies (2y)', a.delinquencies_2y], ['Years in business', a.years_in_business], ['Purpose', a.loan_purpose], ['Sector', a.business_sector]];
+  return (<div className="card">
+    <h3>Example decision reports</h3>
+    <div className="sub">Three real applications from the held-out test set, scored by the deployed model. Reports come from the rule-based fallback in <code>src/ai_explainer.py</code>; the Streamlit app asks Claude instead when an API key is set.</div>
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>{D.examples.map((x, j) => <button key={x.id} className={'tab-btn ' + (i === j ? 'on' : '')} style={{ border: '1px solid var(--border)', borderRadius: 8 }} onClick={() => setI(j)}>{x.id} · {x.risk} ({x.prob}%)</button>)}</div>
+    <div className="tile-grid">{tiles.map(([k, v]) => <div className="tile" key={k}><div className="k">{k}</div><div className="v">{v}</div></div>)}</div>
+    <div className="decision-card">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
+        <span className={'decision-badge ' + recClass(r.recommendation)}>{r.recommendation}</span>
+        <span style={{ fontFamily: 'JetBrains Mono', fontSize: 18, fontWeight: 700, color: riskColour(e.risk) }}>{e.prob}% default probability</span>
+        <span style={{ fontSize: 12, color: 'var(--text-sec)' }}>In the data this application {e.actual}.</span>
+      </div>
+      <div style={{ fontSize: 13, color: 'var(--text-sec)', lineHeight: 1.7, marginBottom: 16 }}>{r.decision_summary}</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 8 }}>RISK FACTORS</div>
+      <div className="risk-factors">{r.risk_factors.map((f, j) => <div className="rf-item" key={j}><span className={'rf-severity sev-' + f.severity.toLowerCase()}>{f.severity}</span><div><div style={{ fontSize: 13, fontWeight: 600, marginBottom: 3 }}>{f.factor}</div><div style={{ fontSize: 12, color: 'var(--text-dim)' }}>{f.detail}</div></div></div>)}</div>
+      <div style={{ marginTop: 14, fontSize: 11, fontWeight: 600, color: 'var(--text-sec)', marginBottom: 6 }}>CONDITIONS TO CONSIDER</div>
+      {r.conditions.map((c, j) => <div key={j} style={{ fontSize: 12, color: 'var(--text-dim)', padding: '4px 0' }}>• {c}</div>)}
+    </div>
+  </div>);
 }
-function MetricsTab() {
-  return React.createElement('div', { className: 'grid2' },
-    React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'ROC Curve'), React.createElement('div', { className: 'sub' }, 'Model discrimination performance'), React.createElement(ChartCanvas, { config: { type: 'line', data: { labels: Array.from({ length: 11 }, function(_, i) { return (i / 10).toFixed(1); }), datasets: [{ label: 'Log Reg (0.750)', data: [0, 0.30, 0.48, 0.60, 0.70, 0.77, 0.83, 0.88, 0.93, 0.97, 1.0], borderColor: '#d4a016', backgroundColor: 'rgba(212,160,22,0.08)', fill: true, tension: 0.4, borderWidth: 2 }, { label: 'Random Forest', data: [0, 0.28, 0.45, 0.58, 0.68, 0.75, 0.81, 0.86, 0.91, 0.96, 1.0], borderColor: '#3b82f6', fill: false, tension: 0.4, borderWidth: 2, borderDash: [5,5] }, { label: 'Random', data: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], borderColor: '#4a5b80', fill: false, borderWidth: 1, borderDash: [8,4] }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0', font: { size: 11 } } } }, scales: { x: { title: { display: true, text: 'FPR', color: '#4a5b80' }, grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } }, y: { title: { display: true, text: 'TPR', color: '#4a5b80' }, grid: { color: 'rgba(26,39,68,0.5)' }, ticks: { color: '#4a5b80' } } } } } })),
-    React.createElement('div', { className: 'card' }, React.createElement('h3', null, 'Model Comparison'), React.createElement('div', { className: 'sub' }, 'Cross-validated performance metrics'), React.createElement('table', { className: 'tbl' }, React.createElement('thead', null, React.createElement('tr', null, React.createElement('th', null, 'Model'), React.createElement('th', null, 'ROC-AUC'), React.createElement('th', null, 'CV Score'), React.createElement('th', null, 'Capture'))), React.createElement('tbody', null, React.createElement('tr', null, React.createElement('td', { style: { color: '#d4a016', fontWeight: 600 } }, 'Logistic Regression ★'), React.createElement('td', { style: { color: '#d4a016' } }, '0.750'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.787 ± 0.011'), React.createElement('td', null, '85%')), React.createElement('tr', null, React.createElement('td', null, 'Random Forest'), React.createElement('td', null, '0.738'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.752 ± 0.018'), React.createElement('td', null, '81%')), React.createElement('tr', null, React.createElement('td', null, 'Gradient Boosting'), React.createElement('td', null, '0.725'), React.createElement('td', { style: { fontFamily: 'JetBrains Mono', fontSize: 11 } }, '0.741 ± 0.022'), React.createElement('td', null, '79%')))), React.createElement('div', { style: { marginTop: 18, padding: '12px 14px', background: 'rgba(212,160,22,0.04)', borderRadius: 8, border: '1px solid rgba(212,160,22,0.1)' } }, React.createElement('div', { style: { fontSize: 11, fontWeight: 600, color: 'var(--gold)', marginBottom: 5 } }, 'Regulatory Note'), React.createElement('div', { style: { fontSize: 11, color: 'var(--text-dim)', lineHeight: 1.5 } }, 'Logistic Regression selected for production due to superior interpretability (FCA compliance) and lowest CV variance.')))
-  );
+
+function ModelTab() {
+  const colours = ['#d4a016', '#3b82f6', '#a855f7'];
+  const rocConfig = { type: 'scatter', data: { datasets: D.models.map((m, i) => ({ label: m.name + ' (' + m.roc_auc.toFixed(3) + ')', data: m.roc, showLine: true, borderColor: colours[i], backgroundColor: colours[i], pointRadius: 0, borderWidth: 2 })).concat([{ label: 'Random guess', data: [{ x: 0, y: 0 }, { x: 1, y: 1 }], showLine: true, borderColor: '#4a5b80', borderDash: [5, 5], pointRadius: 0, borderWidth: 1 }]) },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#8b9cc0' } } }, scales: { x: { ...AX, min: 0, max: 1, title: { display: true, text: 'False positive rate', color: '#8b9cc0' } }, y: { ...AX, min: 0, max: 1, title: { display: true, text: 'True positive rate', color: '#8b9cc0' } } } } };
+  return (<div className="grid2">
+    <div className="card"><h3>ROC curves on the test set</h3><div className="sub">{O.test_n} held-out applications, {O.test_defaults} of which defaulted</div><ChartBox config={rocConfig} height={320} /></div>
+    <div className="card"><h3>Model comparison</h3><div className="sub">Deployed: {O.selected_model}, chosen by {O.selected_by}. With only {O.test_defaults} defaults in the test set, test figures move a lot with a few cases.</div>
+      <div className="table-wrap"><table className="tbl"><thead><tr><th>Model</th><th>Test ROC-AUC</th><th>CV ROC-AUC</th><th>Top 10% finds</th><th>Top 20% finds</th></tr></thead>
+      <tbody>{D.models.map(m => <tr key={m.name}><td style={m.selected ? { color: '#d4a016', fontWeight: 600 } : {}}>{m.name}{m.selected ? ' (deployed)' : ''}</td><td>{m.roc_auc.toFixed(3)}</td><td>{m.cv_mean.toFixed(3)} ± {m.cv_std.toFixed(3)}</td><td>{m.top10_capture}%</td><td>{m.top20_capture}%</td></tr>)}</tbody></table></div>
+      <div className="sub" style={{ marginTop: 14 }}>"Top 10% finds" is the share of all test-set defaults among the 10% of applications with the highest predicted risk. With {O.test_defaults} defaults and {Math.round(O.test_n * 0.1)} applications in the top 10%, the most any model could find is {O.max_top10}%.</div>
+    </div>
+  </div>);
 }
-ReactDOM.render(React.createElement(App), document.getElementById('root'));
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 </script>
 </body>
 </html>

@@ -1,87 +1,124 @@
-# 🏦 AI Credit Risk Scoring Engine
+# Credit Risk Scoring
 
-> 🌐 **[View Live Interactive Dashboard](https://megghasharma.github.io/credit-risk-ai/)** — Explore portfolio analytics, live scoring, AI decision reports & model metrics
+> **[Interactive dashboard](https://megghasharma.github.io/credit-risk-ai/)**: portfolio view, live scoring with the real model, example decision reports and model performance, all computed from the data in this repository.
 
+Scores small-business loan applications for default risk with scikit-learn and turns each score into a plain-English decision report with the Anthropic Claude API.
 
-> ML-powered credit risk assessment with AI-generated decision explanations using Claude API.
+![Python](https://img.shields.io/badge/Python-3-blue)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
+![Claude API](https://img.shields.io/badge/Claude_API-Explainer-blueviolet)
+![Licence](https://img.shields.io/badge/Licence-MIT-green)
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Claude AI](https://img.shields.io/badge/Claude_AI-Explainer-blueviolet)
+## Overview
 
-## 📌 Overview
+- **Data:** 1,500 synthetic UK small-business loan applications from `data/generate_data.py` (fixed seed). No real applicant data is used.
+- **Models:** logistic regression, random forest and gradient boosting, compared with 5-fold cross-validation and a held-out test set.
+- **Decision reports:** the Claude API explains a scored application with risk factors, conditions and a suggested recommendation, quoting default rates from the training data. Without an API key, simple rules do the same.
+- **App:** a Streamlit app with a portfolio view, application scoring, decision reports and model comparison.
 
-End-to-end credit risk scoring system built for a UK bank environment. Combines ML risk models with AI-powered decision explanations that meet regulatory transparency requirements.
+This is a portfolio project on synthetic data. It is not a lending system and has not been checked against any regulatory standard.
 
-- **ML Pipeline** — Logistic Regression, Random Forest, Gradient Boosting trained on 1,500 loan applications
-- **AI Decision Reports** — Claude API generates plain-English credit decisions with risk factors, conditions, and APPROVE/DECLINE recommendations
-- **Interactive Dashboard** — Portfolio analytics, live application scoring, and AI-generated decision reports
+## Model performance
 
-## 🎯 Business Impact
+Overall default rate is **13.7%** (205 of 1,500). Test figures are on a held-out 20% of applications (300, of which 41 defaulted), so they move a lot with a few cases. The deployed model is the one with the best cross-validated ROC-AUC on the training split.
 
-| Metric | Result |
-|--------|--------|
-| **Default Prediction** | ROC-AUC 0.75 on held-out test set (CV: 0.787 ± 0.011) |
-| **High-Risk Detection** | Identifies 85% of eventual defaults in the top risk decile |
-| **Review Efficiency** | AI explanations reduce analyst write-up time by ~60% |
-| **Regulatory Alignment** | Decision reports structured for FCA compliance documentation |
+| Model | Test ROC-AUC | CV ROC-AUC | Defaults in top 10% by risk | Defaults in top 20% by risk |
+|-------|-------------|------------|-----------------------------|-----------------------------|
+| **Logistic Regression (deployed)** | **0.784** | **0.840 ± 0.031** | **43.9%** | **58.5%** |
+| Random Forest | 0.785 | 0.808 ± 0.051 | 36.6% | 58.5% |
+| Gradient Boosting | 0.804 | 0.781 ± 0.041 | 34.1% | 56.1% |
 
-## 🏗️ Architecture
+With 41 defaults and 30 applications in the top 10%, the most any model could capture there is 73.2%.
+
+## What the data shows
+
+| Segment | Applications | Default rate | Everyone else |
+|---------|-------------|-------------|---------------|
+| 2 or more delinquencies in 2 years | 62 | 67.7% | 11.3% |
+| Credit score below 600 | 392 | 26.0% | 9.3% |
+| Debt-to-income above 40% | 27 | 25.9% | 13.4% |
+| Loan-to-value above 80% | 19 | 47.4% | 13.2% |
+| Collateral under 50% of the loan | 632 | 17.4% | 10.9% |
+
+Default rates fall steadily with credit score, from 31.9% below 550 to 4.1% at 750 and above. In the logistic regression, delinquencies and credit score carry the largest standardised coefficients. Some groups above are small, and all figures describe synthetic data.
+
+## Project structure
 
 ```
 ├── data/
-│   ├── generate_data.py        # Synthetic loan application generator
-│   └── loan_applications.csv   # 1,500 application records
+│   ├── generate_data.py          # Synthetic loan application generator
+│   └── loan_applications.csv     # 1,500 application records
 ├── src/
-│   ├── train_model.py          # ML training pipeline
-│   ├── ai_explainer.py         # Claude API decision explainer
-│   ├── app.py                  # Streamlit dashboard (4 pages)
-│   └── artifacts/              # Saved model, scaler, metrics
+│   ├── features.py               # Feature engineering shared by training and the app
+│   ├── train_model.py            # Training, evaluation and model selection
+│   ├── ai_explainer.py           # Claude API decision reports with a rule-based fallback
+│   ├── app.py                    # Streamlit app (4 pages)
+│   └── artifacts/                # Saved model, metrics, feature list, segment statistics
+├── docs/
+│   ├── index.html                # Static dashboard (GitHub Pages)
+│   ├── build_dashboard_data.py   # Computes every figure shown on the dashboard
+│   ├── scorer.js                 # Runs the deployed model in the browser
+│   └── check_scorer_parity.py    # Checks scorer.js against the Python model
 ├── requirements.txt
 └── README.md
 ```
 
-## 🚀 Quick Start
+## Quick start
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/credit-risk-ai.git
+git clone https://github.com/megghasharma/credit-risk-ai.git
 cd credit-risk-ai
 pip install -r requirements.txt
 
+# Optional: regenerate the data and retrain (the results above come from these files)
 python data/generate_data.py
 python src/train_model.py
+python docs/build_dashboard_data.py
+python docs/check_scorer_parity.py   # needs Node.js
+
+# Launch the app
 streamlit run src/app.py
 ```
 
-### Enable AI Explanations
+`src/artifacts/model.pkl` is a pickled scikit-learn pipeline saved with scikit-learn 1.9.1, the version pinned in `requirements.txt`. If you use another version, retrain first.
+
+### Claude decision reports (optional)
+
 ```bash
 export ANTHROPIC_API_KEY=your_key_here
 ```
 
-## 🤖 AI Decision Report Example
+The app uses `claude-opus-5-5` by default; set `CLAUDE_MODEL` to use another model. Responses are constrained to a JSON schema, and the prompt tells Claude to quote only figures given to it and not to cite rules or regulations it was not given. Requests use the API's server-side fallback (beta): if the primary model's safety classifier declines a request, the API retries it on a fallback model. To turn this off, remove the `betas` and `fallbacks` arguments in `_call_claude` in `src/ai_explainer.py`. If the call fails, the app shows the rule-based report and says so.
 
-For a high-risk retail loan application (£120K, credit score 580):
+Example rule-based report for a £120,000 retail loan with a credit score of 580, scored by the deployed model (`python src/ai_explainer.py`, shortened):
 
 ```json
 {
-  "recommendation": "DECLINE",
-  "decision_summary": "This application carries a HIGH risk rating with a 72% default probability...",
+  "decision_summary": "This application has a HIGH risk rating with a 99% predicted default probability, against 13.7% across the training data. ...",
   "risk_factors": [
-    {"factor": "Low Credit Score", "severity": "High", "detail": "Score of 580 is below the 620 threshold..."},
-    {"factor": "High Debt-to-Income", "severity": "High", "detail": "DTI of 45% exceeds the 40% guideline..."}
+    {
+      "factor": "Recent payment delinquencies",
+      "severity": "High",
+      "detail": "2 delinquencies in the past 2 years. In the training data, applications with 2 or more delinquencies in 2 years (n=62) defaulted at 67.7%, against 11.3% for those with 0 or 1."
+    }
   ],
-  "conditions": ["Require additional collateral or personal guarantee to reach 80% coverage."]
+  "recommendation": "DECLINE",
+  "source": "rules"
 }
 ```
 
-## 🛠️ Tech Stack
+## Tech stack
 
-Python, Pandas, scikit-learn, Plotly, Streamlit, Anthropic Claude API
+**Data and ML:** Python, pandas, NumPy, scikit-learn
+**App and charts:** Streamlit, Plotly, Chart.js
+**AI:** Anthropic Claude API
 
-## 👩‍💻 Author
+## Author
 
-**Megha Sharma** — MSc Management (Business Analytics), Swansea University
+**Megha Sharma**, MSc Management (Business Analytics), Swansea University
+- [LinkedIn](https://linkedin.com/in/megha-sharma-6a47861a9)
 
-## 📄 Licence
+## Licence
 
-MIT
+MIT. See [LICENSE](LICENSE).

@@ -1,4 +1,7 @@
-"""Generate synthetic credit risk dataset (1,500 loan applications)."""
+"""Generate the synthetic credit risk dataset (1,500 loan applications, about 14% default).
+
+All values are random draws with a fixed seed; no real applicant data is used.
+"""
 import pandas as pd, numpy as np, pathlib
 
 def main():
@@ -23,7 +26,8 @@ def main():
     collateral_pct = np.round(np.random.uniform(0, 1.2, N), 2)
     years_in_business = np.clip(np.random.exponential(8, N), 1, 50).round(0).astype(int)
 
-    # Default probability - tuned for ~20% default rate
+    # Default probability rises with debt, delinquencies and high loan-to-value,
+    # and falls with credit score, collateral and track record (about 14% default overall)
     logit = (
         3.5
         - 0.009 * credit_score

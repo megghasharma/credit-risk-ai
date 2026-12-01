@@ -1,115 +1,174 @@
 """
 Credit Risk Scoring Model
-==========================
-Trains XGBoost + Random Forest on loan application data.
-Outputs risk scores, SHAP-style feature contributions, and saves artifacts.
+=========================
+Trains and compares logistic regression, random forest and gradient boosting
+on the synthetic loan applications (data/loan_applications.csv). The model
+with the best 5-fold cross-validated ROC-AUC on the training split is saved
+for the Streamlit app.
+
+Run from the repository root: python src/train_model.py
 """
 
-import pandas as pd
-import numpy as np
-import pickle, json
+import json
+import pickle
+import sys
 from pathlib import Path
-from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
-from sklearn.preprocessing import StandardScaler, LabelEncoder
+
+import numpy as np
+import pandas as pd
+import sklearn
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report, roc_auc_score, confusion_matrix
-import warnings
-warnings.filterwarnings("ignore")
+from sklearn.metrics import (auc, classification_report, confusion_matrix,
+                             precision_recall_curve, roc_auc_score)
+from sklearn.model_selection import StratifiedKFold, cross_val_score, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+sys.path.insert(0, str(Path(__file__).parent))
+from features import FEATURE_COLS, engineer  # noqa: E402
+
+ARTIFACTS = Path("src/artifacts")
 
 
-def load_data(path="data/loan_applications.csv"):
+def load_data(path: str = "data/loan_applications.csv") -> tuple:
     df = pd.read_csv(path)
-
-    # Feature engineering
-    df["income_to_loan"] = df["annual_income_gbp"] / (df["loan_amount_gbp"] + 1)
-    df["collateral_gap"] = df["collateral_coverage"] - df["loan_to_value"]
-    df["risk_composite"] = (
-        (850 - df["credit_score"]) / 550 * 0.3
-        + df["debt_to_income"] * 0.3
-        + df["delinquencies_2y"] / 5 * 0.2
-        + (1 - df["collateral_coverage"]).clip(0, 1) * 0.2
-    ).round(4)
-
-    le_purpose = LabelEncoder()
-    le_sector = LabelEncoder()
-    df["purpose_enc"] = le_purpose.fit_transform(df["loan_purpose"])
-    df["sector_enc"] = le_sector.fit_transform(df["business_sector"])
-
-    features = [
-        "annual_income_gbp", "loan_amount_gbp", "loan_to_value", "credit_score",
-        "debt_to_income", "employment_years", "num_credit_lines", "delinquencies_2y",
-        "has_mortgage", "collateral_coverage", "years_in_business",
-        "income_to_loan", "collateral_gap", "risk_composite",
-        "purpose_enc", "sector_enc"
-    ]
-    return df, features, le_purpose, le_sector
+    return engineer(df), df["defaulted"], df
 
 
-def train(df, features):
-    X = df[features]
-    y = df["defaulted"]
+def segment_stats(df: pd.DataFrame) -> dict:
+    """Default rates for the segments the app's explanations refer to.
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
-    scaler = StandardScaler()
-    X_train_sc = scaler.fit_transform(X_train)
-    X_test_sc = scaler.transform(X_test)
+    These describe the synthetic data; small groups are noted with their size.
+    """
+    def pair(mask, label_in, label_out):
+        return {
+            "label_in": label_in, "label_out": label_out,
+            "rate_in": round(float(df.loc[mask, "defaulted"].mean()), 3),
+            "rate_out": round(float(df.loc[~mask, "defaulted"].mean()), 3),
+            "n_in": int(mask.sum()), "n_out": int((~mask).sum()),
+        }
 
-    models = {
-        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=42),
-        "Random Forest": RandomForestClassifier(n_estimators=200, max_depth=8, random_state=42),
-        "Gradient Boosting": GradientBoostingClassifier(n_estimators=200, max_depth=5, learning_rate=0.1, random_state=42),
+    return {
+        "overall_rate": round(float(df["defaulted"].mean()), 3),
+        "n_applications": int(len(df)),
+        "n_defaults": int(df["defaulted"].sum()),
+        "low_score": pair(df["credit_score"] < 600, "with a credit score below 600", "those at 600 or above"),
+        "high_dti": pair(df["debt_to_income"] > 0.4, "with debt-to-income above 40%", "those at 40% or below"),
+        "delinquent": pair(df["delinquencies_2y"] >= 2, "with 2 or more delinquencies in 2 years", "those with 0 or 1"),
+        "low_collateral": pair(df["collateral_coverage"] < 0.5, "with collateral covering under 50% of the loan",
+                               "those at 50% or more"),
+        "high_ltv": pair(df["loan_to_value"] > 0.8, "with loan-to-value above 80%", "those at 80% or below"),
     }
 
+
+def build_models() -> dict:
+    return {
+        "Logistic Regression": Pipeline([
+            ("scaler", StandardScaler()),
+            ("model", LogisticRegression(max_iter=1000, random_state=42)),
+        ]),
+        "Random Forest": RandomForestClassifier(n_estimators=200, max_depth=8, random_state=42),
+        "Gradient Boosting": GradientBoostingClassifier(
+            n_estimators=200, max_depth=5, learning_rate=0.1, random_state=42
+        ),
+    }
+
+
+def capture_at(y_true, y_prob, share: float) -> float:
+    """Share of all defaults found in the top `share` of applications by predicted risk."""
+    order = np.argsort(-np.asarray(y_prob), kind="stable")
+    k = int(round(len(order) * share))
+    y = np.asarray(y_true)
+    return float(y[order[:k]].sum() / y.sum())
+
+
+def train(X, y) -> tuple:
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     results = {}
-    cv = StratifiedKFold(5, shuffle=True, random_state=42)
 
-    for name, mdl in models.items():
-        d_tr = X_train_sc if "Logistic" in name else X_train
-        d_te = X_test_sc if "Logistic" in name else X_test
-        mdl.fit(d_tr, y_train)
-        y_prob = mdl.predict_proba(d_te)[:, 1]
-        y_pred = mdl.predict(d_te)
-        roc = roc_auc_score(y_test, y_prob)
-        cv_s = cross_val_score(mdl, d_tr, y_train, cv=cv, scoring="roc_auc")
+    for name, model in build_models().items():
+        cv_scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
+        model.fit(X_train, y_train)
+        y_prob = model.predict_proba(X_test)[:, 1]
+        y_pred = model.predict(X_test)
+        prec, rec, _ = precision_recall_curve(y_test, y_prob)
         results[name] = {
-            "model": mdl, "roc_auc": roc, "cv_mean": cv_s.mean(), "cv_std": cv_s.std(),
+            "model": model,
+            "roc_auc": roc_auc_score(y_test, y_prob),
+            "pr_auc": auc(rec, prec),
+            "cv_mean": cv_scores.mean(),
+            "cv_std": cv_scores.std(),
+            "top10_capture": capture_at(y_test, y_prob, 0.10),
+            "top20_capture": capture_at(y_test, y_prob, 0.20),
             "report": classification_report(y_test, y_pred, output_dict=True),
-            "confusion": confusion_matrix(y_test, y_pred).tolist()
+            "confusion": confusion_matrix(y_test, y_pred).tolist(),
         }
-        print(f"{name:25s} | ROC-AUC: {roc:.4f} | CV: {cv_s.mean():.4f} ± {cv_s.std():.4f}")
+        r = results[name]
+        print(f"{name:20s} | test ROC-AUC {r['roc_auc']:.4f} | PR-AUC {r['pr_auc']:.4f} | "
+              f"CV ROC-AUC {r['cv_mean']:.4f} +/- {r['cv_std']:.4f} | "
+              f"top 10% {r['top10_capture']:.1%} | top 20% {r['top20_capture']:.1%}")
 
-    return results, scaler, X_test, y_test
+    return results, X_test, y_test
 
 
-def save(results, scaler, features):
-    best = max(results, key=lambda k: results[k]["roc_auc"])
-    out = Path("src/artifacts")
-    out.mkdir(parents=True, exist_ok=True)
-    with open(out / "model.pkl", "wb") as f: pickle.dump(results[best]["model"], f)
-    with open(out / "scaler.pkl", "wb") as f: pickle.dump(scaler, f)
-    with open(out / "features.json", "w") as f: json.dump(features, f)
+def feature_importance(model) -> list:
+    """Logistic regression: coefficients on standardised features (signed).
+    Tree models: impurity-based importances."""
+    est = model.named_steps["model"] if isinstance(model, Pipeline) else model
+    if hasattr(est, "coef_"):
+        values, kind = est.coef_[0], "standardised coefficient"
+    else:
+        values, kind = est.feature_importances_, "impurity importance"
+    order = np.argsort(-np.abs(values))
+    return [{"feature": FEATURE_COLS[i], "value": round(float(values[i]), 4), "kind": kind} for i in order]
+
+
+def save(results, df) -> str:
+    best_name = max(results, key=lambda k: results[k]["cv_mean"])
+    best = results[best_name]
+    print(f"\nSelected: {best_name} (best cross-validated ROC-AUC {best['cv_mean']:.4f}; "
+          f"held-out test ROC-AUC {best['roc_auc']:.4f})")
+
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    with open(ARTIFACTS / "model.pkl", "wb") as f:
+        pickle.dump(best["model"], f)
     metrics = {k: {kk: vv for kk, vv in v.items() if kk != "model"} for k, v in results.items()}
-    with open(out / "metrics.json", "w") as f: json.dump(metrics, f, indent=2, default=str)
-    print(f"\nBest: {best} (ROC-AUC: {results[best]['roc_auc']:.4f}) → saved to {out}/")
+    with open(ARTIFACTS / "metrics.json", "w") as f:
+        json.dump(metrics, f, indent=2, default=float)
+    with open(ARTIFACTS / "features.json", "w") as f:
+        json.dump(FEATURE_COLS, f)
+    info = {
+        "selected_model": best_name,
+        "selected_by": "highest 5-fold cross-validated ROC-AUC on the training split",
+        "test_size": 0.2,
+        "random_state": 42,
+        "sklearn_version": sklearn.__version__,
+        "feature_importance": feature_importance(best["model"]),
+        "segments": segment_stats(df),
+    }
+    with open(ARTIFACTS / "model_info.json", "w") as f:
+        json.dump(info, f, indent=2)
 
-    # Feature importance
-    mdl = results[best]["model"]
-    if hasattr(mdl, "feature_importances_"):
-        fi = pd.DataFrame({"feature": features, "importance": mdl.feature_importances_})
-        fi = fi.sort_values("importance", ascending=False)
-        print("\nTop Features:\n" + fi.head(10).to_string(index=False))
-        fi.to_csv(out / "feature_importance.csv", index=False)
+    print(f"Saved artifacts to {ARTIFACTS}/")
+    print("\nTop 8 features:")
+    for row in info["feature_importance"][:8]:
+        print(f"  {row['feature']:22s} {row['value']:+.4f}")
+    return best_name
 
 
 def main():
     print("=" * 55)
-    print("CREDIT RISK SCORING - MODEL TRAINING")
+    print("CREDIT RISK SCORING: MODEL TRAINING")
     print("=" * 55)
-    df, features, _, _ = load_data()
-    print(f"Dataset: {len(df)} | Features: {len(features)} | Default rate: {df['defaulted'].mean():.1%}\n")
-    results, scaler, _, _ = train(df, features)
-    save(results, scaler, features)
+    X, y, df = load_data()
+    print(f"Dataset: {len(df)} | Features: {len(FEATURE_COLS)} | Default rate: {y.mean():.1%}\n")
+    results, _, _ = train(X, y)
+    save(results, df)
+
 
 if __name__ == "__main__":
     main()

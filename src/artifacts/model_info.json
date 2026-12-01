@@ -1,0 +1,134 @@
+{
+  "selected_model": "Logistic Regression",
+  "selected_by": "highest 5-fold cross-validated ROC-AUC on the training split",
+  "test_size": 0.2,
+  "random_state": 42,
+  "sklearn_version": "1.9.1",
+  "feature_importance": [
+    {
+      "feature": "delinquencies_2y",
+      "value": 0.9568,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "credit_score",
+      "value": -0.7866,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "years_in_business",
+      "value": -0.4339,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "loan_to_value",
+      "value": 0.3382,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "income_to_loan",
+      "value": 0.3276,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "employment_years",
+      "value": -0.2951,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "risk_composite",
+      "value": 0.2855,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "collateral_gap",
+      "value": -0.2604,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "debt_to_income",
+      "value": 0.2435,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "has_mortgage",
+      "value": -0.1534,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "annual_income_gbp",
+      "value": -0.1433,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "collateral_coverage",
+      "value": -0.1229,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "loan_amount_gbp",
+      "value": 0.1094,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "sector_enc",
+      "value": 0.0768,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "num_credit_lines",
+      "value": 0.0462,
+      "kind": "standardised coefficient"
+    },
+    {
+      "feature": "purpose_enc",
+      "value": 0.0421,
+      "kind": "standardised coefficient"
+    }
+  ],
+  "segments": {
+    "overall_rate": 0.137,
+    "n_applications": 1500,
+    "n_defaults": 205,
+    "low_score": {
+      "label_in": "with a credit score below 600",
+      "label_out": "those at 600 or above",
+      "rate_in": 0.26,
+      "rate_out": 0.093,
+      "n_in": 392,
+      "n_out": 1108
+    },
+    "high_dti": {
+      "label_in": "with debt-to-income above 40%",
+      "label_out": "those at 40% or below",
+      "rate_in": 0.259,
+      "rate_out": 0.134,
+      "n_in": 27,
+      "n_out": 1473
+    },
+    "delinquent": {
+      "label_in": "with 2 or more delinquencies in 2 years",
+      "label_out": "those with 0 or 1",
+      "rate_in": 0.677,
+      "rate_out": 0.113,
+      "n_in": 62,
+      "n_out": 1438
+    },
+    "low_collateral": {
+      "label_in": "with collateral covering under 50% of the loan",
+      "label_out": "those at 50% or more",
+      "rate_in": 0.174,
+      "rate_out": 0.109,
+      "n_in": 632,
+      "n_out": 868
+    },
+    "high_ltv": {
+      "label_in": "with loan-to-value above 80%",
+      "label_out": "those at 80% or below",
+      "rate_in": 0.474,
+      "rate_out": 0.132,
+      "n_in": 19,
+      "n_out": 1481
+    }
+  }
+}
