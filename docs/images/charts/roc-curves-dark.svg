@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="ROC curves for logistic regression, random forest and gradient boosting on the test set" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>ROC curves for logistic regression, random forest and gradient boosting on the test set</title>
+<style>
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:left center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growl{transform-box:fill-box;transform-origin:right center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy .9s cubic-bezier(.4,0,.2,1) both}
+.fade{animation:fade .6s ease-out both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out 2s infinite}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="799" height="499" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="24.0" y="34.0" font-size="17" fill="#e6edf3" font-weight="600" text-anchor="start">ROC curves on the held-out test set</text>
+<text x="24.0" y="56.0" font-size="13" fill="#9198a1" font-weight="400" text-anchor="start">300 applications, 41 of which defaulted</text>
+<text x="24.0" y="484.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">Source: data/loan_applications.csv (synthetic) and src/train_model.py</text>
+<line x1="76" y1="412.0" x2="406" y2="412.0" stroke="#21262d"/>
+<line x1="76.0" y1="412" x2="76.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="416.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0.0</text>
+<text x="76.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0.0</text>
+<line x1="76" y1="346.0" x2="406" y2="346.0" stroke="#21262d"/>
+<line x1="142.0" y1="412" x2="142.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="350.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0.2</text>
+<text x="142.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0.2</text>
+<line x1="76" y1="280.0" x2="406" y2="280.0" stroke="#21262d"/>
+<line x1="208.0" y1="412" x2="208.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="284.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0.4</text>
+<text x="208.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0.4</text>
+<line x1="76" y1="214.0" x2="406" y2="214.0" stroke="#21262d"/>
+<line x1="274.0" y1="412" x2="274.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="218.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0.6</text>
+<text x="274.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0.6</text>
+<line x1="76" y1="148.0" x2="406" y2="148.0" stroke="#21262d"/>
+<line x1="340.0" y1="412" x2="340.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="152.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0.8</text>
+<text x="340.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0.8</text>
+<line x1="76" y1="82.0" x2="406" y2="82.0" stroke="#21262d"/>
+<line x1="406.0" y1="412" x2="406.0" y2="82" stroke="#21262d"/>
+<text x="66.0" y="86.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">1.0</text>
+<text x="406.0" y="430.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">1.0</text>
+<line x1="76" y1="412" x2="406" y2="412" stroke="#3d444d"/>
+<line x1="76" y1="412" x2="406" y2="82" stroke="#6e7681" stroke-dasharray="5 5"/>
+<text x="280.6" y="240.4" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">chance</text>
+<text x="241.0" y="450.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">False positive rate</text>
+<text transform="translate(30,247.0) rotate(-90)" font-size="12" fill="#9198a1" text-anchor="middle">True positive rate</text>
+<path d="M76.0,412.0 L76.0,403.9 L77.3,403.9 L77.3,379.8 L78.5,379.8 L78.5,371.7 L79.8,371.7 L79.8,355.7 L82.4,355.7 L82.4,323.5 L84.9,323.5 L84.9,315.4 L92.6,315.4 L92.6,307.4 L95.1,307.4 L95.1,291.3 L97.6,291.3 L97.6,283.2 L100.2,283.2 L100.2,259.1 L101.5,259.1 L101.5,243.0 L102.8,243.0 L102.8,234.9 L105.3,234.9 L105.3,226.9 L111.7,226.9 L111.7,218.8 L124.4,218.8 L124.4,210.8 L144.8,210.8 L144.8,202.7 L155.0,202.7 L155.0,194.7 L158.8,194.7 L158.8,186.6 L163.9,186.6 L163.9,178.6 L169.0,178.6 L169.0,162.5 L185.6,162.5 L185.6,154.4 L193.2,154.4 L193.2,146.4 L209.8,146.4 L209.8,138.3 L255.7,138.3 L255.7,130.3 L267.1,130.3 L267.1,122.3 L279.9,122.3 L279.9,114.2 L307.9,114.2 L307.9,106.2 L344.9,106.2 L344.9,98.1 L351.2,98.1 L351.2,90.1 L380.5,90.1 L380.5,82.0 L406.0,82.0" pathLength="1" class="draw" style="animation-delay:0.25s" fill="none" stroke="#e76624" stroke-width="2" stroke-linejoin="round"/>
+<path d="M76.0,412.0 L76.0,403.9 L76.0,387.8 L77.3,387.8 L77.3,379.8 L78.5,379.8 L78.5,355.7 L79.8,355.7 L79.8,347.6 L81.1,347.6 L81.1,339.6 L83.7,339.6 L83.7,331.5 L86.2,331.5 L86.2,323.5 L87.5,323.5 L87.5,307.4 L95.1,307.4 L95.1,299.3 L100.2,299.3 L100.2,283.2 L102.8,283.2 L102.8,275.2 L107.8,275.2 L107.8,251.0 L109.1,251.0 L109.1,243.0 L116.8,243.0 L116.8,234.9 L120.6,234.9 L120.6,226.9 L123.2,226.9 L123.2,218.8 L125.7,218.8 L125.7,210.8 L127.0,210.8 L127.0,194.7 L149.9,194.7 L149.9,186.6 L179.2,186.6 L179.2,170.5 L200.9,170.5 L200.9,162.5 L207.2,162.5 L207.2,154.4 L209.8,154.4 L209.8,146.4 L211.1,146.4 L211.1,138.3 L216.2,138.3 L216.2,130.3 L218.7,130.3 L218.7,122.3 L242.9,122.3 L242.9,114.2 L264.6,114.2 L264.6,106.2 L277.3,106.2 L277.3,98.1 L291.3,98.1 L291.3,90.1 L304.1,90.1 L304.1,82.0 L406.0,82.0" pathLength="1" class="draw" style="animation-delay:0.50s" fill="none" stroke="#00a888" stroke-width="2" stroke-linejoin="round"/>
+<path d="M76.0,412.0 L76.0,403.9 L76.0,355.7 L82.4,355.7 L82.4,323.5 L83.7,323.5 L83.7,315.4 L84.9,315.4 L84.9,307.4 L88.7,307.4 L88.7,299.3 L90.0,299.3 L90.0,283.2 L91.3,283.2 L91.3,267.1 L97.6,267.1 L97.6,259.1 L100.2,259.1 L100.2,243.0 L107.8,243.0 L107.8,218.8 L123.2,218.8 L123.2,210.8 L130.8,210.8 L130.8,202.7 L151.2,202.7 L151.2,186.6 L160.1,186.6 L160.1,178.6 L170.3,178.6 L170.3,170.5 L172.8,170.5 L172.8,162.5 L199.6,162.5 L199.6,154.4 L207.2,154.4 L207.2,146.4 L232.7,146.4 L232.7,138.3 L254.4,138.3 L254.4,130.3 L268.4,130.3 L268.4,122.3 L319.4,122.3 L319.4,114.2 L321.9,114.2 L321.9,106.2 L337.2,106.2 L337.2,98.1 L364.0,98.1 L364.0,90.1 L378.0,90.1 L378.0,82.0 L406.0,82.0" pathLength="1" class="draw" style="animation-delay:0.00s" fill="none" stroke="#338ced" stroke-width="2.5" stroke-linejoin="round"/>
+<rect x="470" y="101" width="14" height="4" rx="2" fill="#338ced"/>
+<text x="492.0" y="107.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="start">Logistic Regression (deployed)</text>
+<text x="492.0" y="123.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">ROC-AUC 0.784 test, 0.840 cross-validated</text>
+<rect x="470" y="147" width="14" height="4" rx="2" fill="#e76624"/>
+<text x="492.0" y="153.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="start">Random Forest</text>
+<text x="492.0" y="169.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">ROC-AUC 0.785 test, 0.808 cross-validated</text>
+<rect x="470" y="193" width="14" height="4" rx="2" fill="#00a888"/>
+<text x="492.0" y="199.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="start">Gradient Boosting</text>
+<text x="492.0" y="215.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="start">ROC-AUC 0.804 test, 0.781 cross-validated</text>
+</svg>

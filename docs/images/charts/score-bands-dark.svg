@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-label="Column chart of default rate falling from 31.9% below 550 to 4.1% at 750 and above" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Column chart of default rate falling from 31.9% below 550 to 4.1% at 750 and above</title>
+<style>
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:left center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growl{transform-box:fill-box;transform-origin:right center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy .9s cubic-bezier(.4,0,.2,1) both}
+.fade{animation:fade .6s ease-out both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out 2s infinite}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="799" height="429" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="24.0" y="34.0" font-size="17" fill="#e6edf3" font-weight="600" text-anchor="start">Default rate by credit score band</text>
+<text x="24.0" y="56.0" font-size="13" fill="#9198a1" font-weight="400" text-anchor="start">All 1,500 applications; overall default rate 13.7%</text>
+<text x="24.0" y="414.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">Source: data/loan_applications.csv (synthetic)</text>
+<line x1="76" y1="332.0" x2="766" y2="332.0" stroke="#21262d"/>
+<text x="66.0" y="336.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0%</text>
+<line x1="76" y1="264.6" x2="766" y2="264.6" stroke="#21262d"/>
+<text x="66.0" y="268.6" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">10%</text>
+<line x1="76" y1="197.1" x2="766" y2="197.1" stroke="#21262d"/>
+<text x="66.0" y="201.1" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">20%</text>
+<line x1="76" y1="129.7" x2="766" y2="129.7" stroke="#21262d"/>
+<text x="66.0" y="133.7" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">30%</text>
+<rect x="101.5" y="116.9" width="64.0" height="215.1" rx="4" fill="#338ced" class="growy" style="animation-delay:0.00s"/>
+<text x="133.5" y="108.9" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:0.80s">31.9%</text>
+<text x="133.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">below 550</text>
+<text x="133.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">163 applications</text>
+<rect x="216.5" y="185.0" width="64.0" height="147.0" rx="4" fill="#338ced" class="growy" style="animation-delay:0.08s"/>
+<text x="248.5" y="177.0" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:0.88s">21.8%</text>
+<text x="248.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">550 to 599</text>
+<text x="248.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">229 applications</text>
+<rect x="331.5" y="226.8" width="64.0" height="105.2" rx="4" fill="#338ced" class="growy" style="animation-delay:0.16s"/>
+<text x="363.5" y="218.8" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:0.96s">15.6%</text>
+<text x="363.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">600 to 649</text>
+<text x="363.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">360 applications</text>
+<rect x="446.5" y="277.4" width="64.0" height="54.6" rx="4" fill="#338ced" class="growy" style="animation-delay:0.24s"/>
+<text x="478.5" y="269.4" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:1.04s">8.1%</text>
+<text x="478.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">650 to 699</text>
+<text x="478.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">344 applications</text>
+<rect x="561.5" y="296.9" width="64.0" height="35.1" rx="4" fill="#338ced" class="growy" style="animation-delay:0.32s"/>
+<text x="593.5" y="288.9" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:1.12s">5.2%</text>
+<text x="593.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">700 to 749</text>
+<text x="593.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">232 applications</text>
+<rect x="676.5" y="304.4" width="64.0" height="27.6" rx="4" fill="#338ced" class="growy" style="animation-delay:0.40s"/>
+<text x="708.5" y="296.4" font-size="12" fill="#e6edf3" font-weight="600" text-anchor="middle" class="fade" style="animation-delay:1.20s">4.1%</text>
+<text x="708.5" y="352.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="middle">750 and above</text>
+<text x="708.5" y="369.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">172 applications</text>
+<line x1="76" y1="332.0" x2="766" y2="332.0" stroke="#3d444d"/>
+<text x="421.0" y="390.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">Credit score</text>
+</svg>

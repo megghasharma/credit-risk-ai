@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 472" width="800" height="472" role="img" aria-label="Diverging bar chart of the ten largest logistic regression coefficients" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Diverging bar chart of the ten largest logistic regression coefficients</title>
+<style>
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:left center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growl{transform-box:fill-box;transform-origin:right center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy .9s cubic-bezier(.4,0,.2,1) both}
+.fade{animation:fade .6s ease-out both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out 2s infinite}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="799" height="471" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="24.0" y="34.0" font-size="17" fill="#e6edf3" font-weight="600" text-anchor="start">What moves the default score</text>
+<text x="24.0" y="56.0" font-size="13" fill="#9198a1" font-weight="400" text-anchor="start">Ten largest standardised coefficients of the deployed logistic regression</text>
+<text x="24.0" y="456.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">Source: src/artifacts/model.pkl. Correlated features share weight, so read signs together.</text>
+<rect x="24" y="76" width="14" height="10" rx="2" fill="#338ced"/>
+<text x="44.0" y="85.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="start">Lower default risk</text>
+<rect x="197.6" y="76" width="14" height="10" rx="2" fill="#eb6263"/>
+<text x="217.6" y="85.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="start">Higher default risk</text>
+<line x1="240.0" y1="104" x2="240.0" y2="408" stroke="#21262d"/>
+<text x="240.0" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">−1.00</text>
+<line x1="297.5" y1="104" x2="297.5" y2="408" stroke="#21262d"/>
+<text x="297.5" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">−0.75</text>
+<line x1="355.0" y1="104" x2="355.0" y2="408" stroke="#21262d"/>
+<text x="355.0" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">−0.50</text>
+<line x1="412.5" y1="104" x2="412.5" y2="408" stroke="#21262d"/>
+<text x="412.5" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">−0.25</text>
+<line x1="470.0" y1="104" x2="470.0" y2="408" stroke="#21262d"/>
+<text x="470.0" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">0</text>
+<line x1="527.5" y1="104" x2="527.5" y2="408" stroke="#21262d"/>
+<text x="527.5" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">+0.25</text>
+<line x1="585.0" y1="104" x2="585.0" y2="408" stroke="#21262d"/>
+<text x="585.0" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">+0.50</text>
+<line x1="642.5" y1="104" x2="642.5" y2="408" stroke="#21262d"/>
+<text x="642.5" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">+0.75</text>
+<line x1="700.0" y1="104" x2="700.0" y2="408" stroke="#21262d"/>
+<text x="700.0" y="426.0" font-size="11" fill="#9198a1" font-weight="400" text-anchor="middle">+1.00</text>
+<text x="226.0" y="126.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Delinquencies, last 2 years</text>
+<rect x="470.0" y="113" width="220.1" height="16" rx="3" fill="#eb6263" class="growx" style="animation-delay:0.00s"/>
+<text x="698.1" y="125.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" style="animation-delay:0.80s">+0.96</text>
+<text x="226.0" y="156.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Credit score</text>
+<rect x="289.1" y="143" width="180.9" height="16" rx="3" fill="#338ced" class="growl" style="animation-delay:0.06s"/>
+<text x="281.1" y="155.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="end" class="fade" style="animation-delay:0.86s">−0.79</text>
+<text x="226.0" y="186.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Years in business</text>
+<rect x="370.2" y="173" width="99.8" height="16" rx="3" fill="#338ced" class="growl" style="animation-delay:0.12s"/>
+<text x="362.2" y="185.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="end" class="fade" style="animation-delay:0.92s">−0.43</text>
+<text x="226.0" y="216.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Loan to value</text>
+<rect x="470.0" y="203" width="77.8" height="16" rx="3" fill="#eb6263" class="growx" style="animation-delay:0.18s"/>
+<text x="555.8" y="215.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" style="animation-delay:0.98s">+0.34</text>
+<text x="226.0" y="246.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Income to loan ratio</text>
+<rect x="470.0" y="233" width="75.3" height="16" rx="3" fill="#eb6263" class="growx" style="animation-delay:0.24s"/>
+<text x="553.3" y="245.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" style="animation-delay:1.04s">+0.33</text>
+<text x="226.0" y="276.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Years employed</text>
+<rect x="402.1" y="263" width="67.9" height="16" rx="3" fill="#338ced" class="growl" style="animation-delay:0.30s"/>
+<text x="394.1" y="275.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.10s">−0.30</text>
+<text x="226.0" y="306.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Risk composite score</text>
+<rect x="470.0" y="293" width="65.7" height="16" rx="3" fill="#eb6263" class="growx" style="animation-delay:0.36s"/>
+<text x="543.7" y="305.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" style="animation-delay:1.16s">+0.29</text>
+<text x="226.0" y="336.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Collateral minus loan to value</text>
+<rect x="410.1" y="323" width="59.9" height="16" rx="3" fill="#338ced" class="growl" style="animation-delay:0.42s"/>
+<text x="402.1" y="335.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.22s">−0.26</text>
+<text x="226.0" y="366.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Debt to income</text>
+<rect x="470.0" y="353" width="56.0" height="16" rx="3" fill="#eb6263" class="growx" style="animation-delay:0.48s"/>
+<text x="534.0" y="365.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" style="animation-delay:1.28s">+0.24</text>
+<text x="226.0" y="396.0" font-size="12.5" fill="#e6edf3" font-weight="400" text-anchor="end">Has a mortgage</text>
+<rect x="434.7" y="383" width="35.3" height="16" rx="3" fill="#338ced" class="growl" style="animation-delay:0.54s"/>
+<text x="426.7" y="395.5" font-size="11.5" fill="#e6edf3" font-weight="600" text-anchor="end" class="fade" style="animation-delay:1.34s">−0.15</text>
+<line x1="470" y1="104" x2="470" y2="408" stroke="#3d444d" stroke-width="1.5"/>
+</svg>
