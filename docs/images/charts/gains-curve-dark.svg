@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" width="800" height="440" role="img" aria-label="Cumulative gains: the top 10% by predicted risk include 43.9% of defaults and the top 20% include 58.5%" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Cumulative gains: the top 10% by predicted risk include 43.9% of defaults and the top 20% include 58.5%</title>
+<style>
+.draw{stroke-dasharray:1;animation:draw 1.8s cubic-bezier(.4,0,.2,1) both}
+.growx{transform-box:fill-box;transform-origin:left center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growl{transform-box:fill-box;transform-origin:right center;animation:growx .9s cubic-bezier(.4,0,.2,1) both}
+.growy{transform-box:fill-box;transform-origin:center bottom;animation:growy .9s cubic-bezier(.4,0,.2,1) both}
+.fade{animation:fade .6s ease-out both}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out 2s infinite}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}80%,100%{transform:scale(3.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect x="0.5" y="0.5" width="799" height="439" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="24.0" y="34.0" font-size="17" fill="#e6edf3" font-weight="600" text-anchor="start">How many defaults the model finds if you review the riskiest first</text>
+<text x="24.0" y="56.0" font-size="13" fill="#9198a1" font-weight="400" text-anchor="start">Logistic Regression (deployed), held-out test set of 300 applications</text>
+<text x="24.0" y="424.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">Source: data/loan_applications.csv (synthetic) and src/train_model.py</text>
+<line x1="76.0" y1="352.0" x2="716.0" y2="352.0" stroke="#21262d"/>
+<text x="66.0" y="356.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">0%</text>
+<text x="76.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">0%</text>
+<line x1="76.0" y1="298.0" x2="716.0" y2="298.0" stroke="#21262d"/>
+<text x="66.0" y="302.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">20%</text>
+<text x="204.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">20%</text>
+<line x1="76.0" y1="244.0" x2="716.0" y2="244.0" stroke="#21262d"/>
+<text x="66.0" y="248.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">40%</text>
+<text x="332.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">40%</text>
+<line x1="76.0" y1="190.0" x2="716.0" y2="190.0" stroke="#21262d"/>
+<text x="66.0" y="194.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">60%</text>
+<text x="460.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">60%</text>
+<line x1="76.0" y1="136.0" x2="716.0" y2="136.0" stroke="#21262d"/>
+<text x="66.0" y="140.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">80%</text>
+<text x="588.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">80%</text>
+<line x1="76.0" y1="82.0" x2="716.0" y2="82.0" stroke="#21262d"/>
+<text x="66.0" y="86.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="end">100%</text>
+<text x="716.0" y="370.0" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="middle">100%</text>
+<line x1="76.0" y1="352.0" x2="716.0" y2="352.0" stroke="#3d444d"/>
+<line x1="76.0" y1="352.0" x2="716.0" y2="82.0" stroke="#6e7681" stroke-dasharray="5 5"/>
+<text x="524.0" y="184.6" font-size="11.5" fill="#9198a1" font-weight="400" text-anchor="start">random order</text>
+<text x="396.0" y="390.0" font-size="12" fill="#9198a1" font-weight="400" text-anchor="middle">Share of test cases, highest predicted risk first</text>
+<text transform="translate(26,217.0) rotate(-90)" font-size="12" fill="#9198a1" text-anchor="middle">Share of defaults found</text>
+<path d="M76.0,352.0 L82.4,332.3 L88.8,312.6 L95.2,305.8 L101.6,305.8 L108.0,286.1 L114.4,272.9 L120.8,266.4 L127.2,259.9 L133.6,246.7 L140.0,233.5 L146.4,233.5 L152.8,227.0 L159.2,220.2 L165.6,213.8 L172.0,213.8 L178.4,200.5 L184.8,194.1 L191.2,194.1 L197.6,194.1 L204.0,194.1 L210.4,187.3 L216.8,187.3 L223.2,180.8 L229.6,180.8 L236.0,180.8 L242.4,180.8 L248.8,180.8 L255.2,180.8 L261.6,167.6 L268.0,167.6 L274.4,167.6 L280.8,161.1 L287.2,161.1 L293.6,161.1 L300.0,154.4 L306.4,147.9 L312.8,147.9 L319.2,147.9 L325.6,147.9 L332.0,147.9 L338.4,147.9 L344.8,147.9 L351.2,141.4 L357.6,141.4 L364.0,141.4 L370.4,134.6 L376.8,134.6 L383.2,134.6 L389.6,134.6 L396.0,134.6 L402.4,134.6 L408.8,134.6 L415.2,128.2 L421.6,128.2 L428.0,128.2 L434.4,128.2 L440.8,128.2 L447.2,128.2 L453.6,121.4 L460.0,121.4 L466.4,121.4 L472.8,121.4 L479.2,114.9 L485.6,114.9 L492.0,114.9 L498.4,114.9 L504.8,114.9 L511.2,114.9 L517.6,114.9 L524.0,114.9 L530.4,114.9 L536.8,114.9 L543.2,114.9 L549.6,114.9 L556.0,114.9 L562.4,108.5 L568.8,101.7 L575.2,101.7 L581.6,101.7 L588.0,101.7 L594.4,101.7 L600.8,95.2 L607.2,95.2 L613.6,95.2 L620.0,95.2 L626.4,95.2 L632.8,95.2 L639.2,95.2 L645.6,88.5 L652.0,88.5 L658.4,88.5 L664.8,88.5 L671.2,82.0 L677.6,82.0 L684.0,82.0 L690.4,82.0 L696.8,82.0 L703.2,82.0 L709.6,82.0 L716.0,82.0 L716.0,352.0 L76.0,352.0 Z" fill="#338ced" fill-opacity="0.08" class="fade" style="animation-delay:1.2s"/>
+<path d="M76.0,352.0 L82.4,332.3 L88.8,312.6 L95.2,305.8 L101.6,305.8 L108.0,286.1 L114.4,272.9 L120.8,266.4 L127.2,259.9 L133.6,246.7 L140.0,233.5 L146.4,233.5 L152.8,227.0 L159.2,220.2 L165.6,213.8 L172.0,213.8 L178.4,200.5 L184.8,194.1 L191.2,194.1 L197.6,194.1 L204.0,194.1 L210.4,187.3 L216.8,187.3 L223.2,180.8 L229.6,180.8 L236.0,180.8 L242.4,180.8 L248.8,180.8 L255.2,180.8 L261.6,167.6 L268.0,167.6 L274.4,167.6 L280.8,161.1 L287.2,161.1 L293.6,161.1 L300.0,154.4 L306.4,147.9 L312.8,147.9 L319.2,147.9 L325.6,147.9 L332.0,147.9 L338.4,147.9 L344.8,147.9 L351.2,141.4 L357.6,141.4 L364.0,141.4 L370.4,134.6 L376.8,134.6 L383.2,134.6 L389.6,134.6 L396.0,134.6 L402.4,134.6 L408.8,134.6 L415.2,128.2 L421.6,128.2 L428.0,128.2 L434.4,128.2 L440.8,128.2 L447.2,128.2 L453.6,121.4 L460.0,121.4 L466.4,121.4 L472.8,121.4 L479.2,114.9 L485.6,114.9 L492.0,114.9 L498.4,114.9 L504.8,114.9 L511.2,114.9 L517.6,114.9 L524.0,114.9 L530.4,114.9 L536.8,114.9 L543.2,114.9 L549.6,114.9 L556.0,114.9 L562.4,108.5 L568.8,101.7 L575.2,101.7 L581.6,101.7 L588.0,101.7 L594.4,101.7 L600.8,95.2 L607.2,95.2 L613.6,95.2 L620.0,95.2 L626.4,95.2 L632.8,95.2 L639.2,95.2 L645.6,88.5 L652.0,88.5 L658.4,88.5 L664.8,88.5 L671.2,82.0 L677.6,82.0 L684.0,82.0 L690.4,82.0 L696.8,82.0 L703.2,82.0 L709.6,82.0 L716.0,82.0" pathLength="1" class="draw" fill="none" stroke="#338ced" stroke-width="2.5" stroke-linejoin="round"/>
+<g class="fade" style="animation-delay:1.6s"><line x1="140.0" y1="352.0" x2="140.0" y2="233.5" stroke="#9198a1" stroke-dasharray="3 4"/><line x1="76.0" y1="233.5" x2="140.0" y2="233.5" stroke="#9198a1" stroke-dasharray="3 4"/><circle cx="140.0" cy="233.5" r="5" fill="#338ced" class="pulse"/><circle cx="140.0" cy="233.5" r="5" fill="#338ced" stroke="#0d1117" stroke-width="2"/></g>
+<text x="152.0" y="251.5" font-size="12.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="animation-delay:1.60s">Top 10% by risk: 43.9% of defaults</text>
+<g class="fade" style="animation-delay:1.9s"><line x1="204.0" y1="352.0" x2="204.0" y2="194.1" stroke="#9198a1" stroke-dasharray="3 4"/><line x1="76.0" y1="194.1" x2="204.0" y2="194.1" stroke="#9198a1" stroke-dasharray="3 4"/><circle cx="204.0" cy="194.1" r="5" fill="#338ced" class="pulse"/><circle cx="204.0" cy="194.1" r="5" fill="#338ced" stroke="#0d1117" stroke-width="2"/></g>
+<text x="216.0" y="212.1" font-size="12.5" fill="#e6edf3" font-weight="600" text-anchor="start" class="fade" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="animation-delay:1.90s">Top 20% by risk: 58.5% of defaults</text>
+</svg>

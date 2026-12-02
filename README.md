@@ -1,22 +1,33 @@
-# Credit Risk Scoring
+<p align="center">
+  <img src="docs/images/banner.svg" alt="Credit Risk Scoring: default risk for small-business loans, with plain-English decision reports" width="100%">
+</p>
 
-> **[Interactive dashboard](https://megghasharma.github.io/credit-risk-ai/)**: portfolio view, live scoring with the real model, example decision reports and model performance, all computed from the data in this repository.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Claude_API-D97757?style=flat-square&logo=anthropic&logoColor=white" alt="Claude API">
+  <img src="https://img.shields.io/badge/Data-synthetic-64748b?style=flat-square" alt="Synthetic data">
+  <img src="https://img.shields.io/badge/Licence-MIT-2ea44f?style=flat-square" alt="MIT licence">
+</p>
+
+<p align="center">
+  <a href="https://megghasharma.github.io/credit-risk-ai/"><b>Open the interactive dashboard</b></a> ·
+  <a href="#-model-performance">Model performance</a> ·
+  <a href="#-what-the-data-shows">Charts</a> ·
+  <a href="#-quick-start">Quick start</a>
+</p>
 
 Scores small-business loan applications for default risk with scikit-learn and turns each score into a plain-English decision report with the Anthropic Claude API.
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![Claude API](https://img.shields.io/badge/Claude_API-D97757?style=flat-square&logo=anthropic&logoColor=white)
-![Data](https://img.shields.io/badge/Data-synthetic-64748b?style=flat-square)
-![Licence](https://img.shields.io/badge/Licence-MIT-2ea44f?style=flat-square)
+## <img src="docs/images/icons/play.svg" width="26" height="26" align="absmiddle" alt=""> Demo
 
 <p align="center">
-  <a href="https://megghasharma.github.io/credit-risk-ai/"><img src="docs/images/dashboard-portfolio.png" alt="Portfolio tab of the dashboard: applications, default rate, test ROC-AUC, default rate by credit score band and the model coefficients" width="900"></a>
-  <br><sub>The portfolio tab of the <a href="https://megghasharma.github.io/credit-risk-ai/">live dashboard</a>. Every figure comes from the data and code in this repository.</sub>
+  <a href="https://megghasharma.github.io/credit-risk-ai/"><img src="docs/images/demo.gif" alt="Recording of the dashboard: the portfolio view, then live scoring where changing the credit score and delinquencies moves the predicted default probability, then example decision reports and model performance" width="880"></a>
+  <br><sub>A recording of the <a href="https://megghasharma.github.io/credit-risk-ai/">live dashboard</a>. In the live scoring tab the real model runs in your browser, so the probability changes as you type.</sub>
 </p>
 
-## Overview
+## <img src="docs/images/icons/layers.svg" width="26" height="26" align="absmiddle" alt=""> Overview
 
 - **Data:** 1,500 synthetic UK small-business loan applications from `data/generate_data.py` (fixed seed). No real applicant data is used.
 - **Models:** logistic regression, random forest and gradient boosting, compared with 5-fold cross-validation and a held-out test set.
@@ -25,7 +36,7 @@ Scores small-business loan applications for default risk with scikit-learn and t
 
 This is a portfolio project on synthetic data. It is not a lending system and has not been checked against any regulatory standard.
 
-## How it works
+## <img src="docs/images/icons/workflow.svg" width="26" height="26" align="absmiddle" alt=""> How it works
 
 ```mermaid
 flowchart LR
@@ -37,9 +48,16 @@ flowchart LR
     D --> G["scorer.js<br/>same model in the browser"]
 ```
 
-## Model performance
+## <img src="docs/images/icons/gauge.svg" width="26" height="26" align="absmiddle" alt=""> Model performance
 
-Overall default rate is **13.7%** (205 of 1,500). Test figures are on a held-out 20% of applications (300, of which 41 defaulted), so they move a lot with a few cases. The deployed model is the one with the best cross-validated ROC-AUC on the training split.
+Overall default rate is **13.7%** (205 of 1,500). Test figures are on a held-out 20% of applications (300, of which 41 defaulted), so they move a lot with a few cases. The deployed model is the one with the best cross-validated ROC-AUC on the training split, which is why it is not the model with the highest test ROC-AUC.
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/charts/roc-curves-dark.svg">
+  <img src="docs/images/charts/roc-curves-light.svg" alt="ROC curves for logistic regression, random forest and gradient boosting on the held-out test set" width="800">
+</picture>
+</p>
 
 | Model | Test ROC-AUC | CV ROC-AUC | Defaults in top 10% by risk | Defaults in top 20% by risk |
 |-------|-------------|------------|-----------------------------|-----------------------------|
@@ -50,11 +68,25 @@ Overall default rate is **13.7%** (205 of 1,500). Test figures are on a held-out
 With 41 defaults and 30 applications in the top 10%, the most any model could capture there is 73.2%.
 
 <p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/charts/gains-curve-dark.svg">
+  <img src="docs/images/charts/gains-curve-light.svg" alt="Cumulative gains curve: the top 10% of test applications by predicted risk include 43.9% of defaults and the top 20% include 58.5%" width="800">
+</picture>
+</p>
+
+<p align="center">
   <img src="docs/images/live-scoring.png" alt="Live scoring tab: an example application scored in the browser by the deployed model" width="900">
   <br><sub>Live scoring: the deployed logistic regression runs in the browser through <code>docs/scorer.js</code>, checked against the Python model by <code>docs/check_scorer_parity.py</code>.</sub>
 </p>
 
-## What the data shows
+## <img src="docs/images/icons/chart-column.svg" width="26" height="26" align="absmiddle" alt=""> What the data shows
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/charts/score-bands-dark.svg">
+  <img src="docs/images/charts/score-bands-light.svg" alt="Column chart: default rate falls from 31.9% below a credit score of 550 to 4.1% at 750 and above" width="800">
+</picture>
+</p>
 
 | Segment | Applications | Default rate | Everyone else |
 |---------|-------------|-------------|---------------|
@@ -66,7 +98,14 @@ With 41 defaults and 30 applications in the top 10%, the most any model could ca
 
 Default rates fall steadily with credit score, from 31.9% below 550 to 4.1% at 750 and above. In the logistic regression, delinquencies and credit score carry the largest standardised coefficients. Some groups above are small, and all figures describe synthetic data.
 
-## Project structure
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/charts/coefficients-dark.svg">
+  <img src="docs/images/charts/coefficients-light.svg" alt="Diverging bar chart of the ten largest standardised coefficients of the logistic regression" width="800">
+</picture>
+</p>
+
+## <img src="docs/images/icons/folder-tree.svg" width="26" height="26" align="absmiddle" alt=""> Project structure
 
 ```
 ├── data/
@@ -83,12 +122,14 @@ Default rates fall steadily with credit score, from 31.9% below 550 to 4.1% at 7
 │   ├── build_dashboard_data.py   # Computes every figure shown on the dashboard
 │   ├── scorer.js                 # Runs the deployed model in the browser
 │   ├── check_scorer_parity.py    # Checks scorer.js against the Python model
-│   └── images/                   # Screenshots used in this README
+│   ├── build_readme_charts.py    # Draws the charts in this README
+│   ├── svgcharts.py              # Small SVG chart writer used by the script above
+│   └── images/                   # Banner, demo recording, screenshot, icons and charts
 ├── requirements.txt
 └── README.md
 ```
 
-## Quick start
+## <img src="docs/images/icons/rocket.svg" width="26" height="26" align="absmiddle" alt=""> Quick start
 
 ```bash
 git clone https://github.com/megghasharma/credit-risk-ai.git
@@ -99,6 +140,7 @@ pip install -r requirements.txt
 python data/generate_data.py
 python src/train_model.py
 python docs/build_dashboard_data.py
+python docs/build_readme_charts.py
 python docs/check_scorer_parity.py   # needs Node.js
 
 # Launch the app
@@ -107,7 +149,7 @@ streamlit run src/app.py
 
 `src/artifacts/model.pkl` is a pickled scikit-learn pipeline saved with scikit-learn 1.9.1, the version pinned in `requirements.txt`. If you use another version, retrain first.
 
-### Claude decision reports (optional)
+### <img src="docs/images/icons/sparkles.svg" width="26" height="26" align="absmiddle" alt=""> Claude decision reports (optional)
 
 ```bash
 export ANTHROPIC_API_KEY=your_key_here
@@ -132,17 +174,17 @@ Example rule-based report for a £120,000 retail loan with a credit score of 580
 }
 ```
 
-## Tech stack
+## <img src="docs/images/icons/boxes.svg" width="26" height="26" align="absmiddle" alt=""> Tech stack
 
 **Data and ML:** Python, pandas, NumPy, scikit-learn
 **App and charts:** Streamlit, Plotly, Chart.js
 **AI:** Anthropic Claude API
 
-## Author
+## <img src="docs/images/icons/user.svg" width="26" height="26" align="absmiddle" alt=""> Author
 
 **Megha Sharma**, MSc Management (Business Analytics), Swansea University
 - [Portfolio](https://megghasharma.github.io) · [LinkedIn](https://www.linkedin.com/in/megha-sharma-6a47861a9/)
 
-## Licence
+## <img src="docs/images/icons/scroll-text.svg" width="26" height="26" align="absmiddle" alt=""> Licence
 
 MIT. See [LICENSE](LICENSE).
