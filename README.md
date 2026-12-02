@@ -4,11 +4,17 @@
 
 Scores small-business loan applications for default risk with scikit-learn and turns each score into a plain-English decision report with the Anthropic Claude API.
 
-![Python](https://img.shields.io/badge/Python-3-blue)
-![Streamlit](https://img.shields.io/badge/Streamlit-App-red)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
-![Claude API](https://img.shields.io/badge/Claude_API-Explainer-blueviolet)
-![Licence](https://img.shields.io/badge/Licence-MIT-green)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Claude API](https://img.shields.io/badge/Claude_API-D97757?style=flat-square&logo=anthropic&logoColor=white)
+![Data](https://img.shields.io/badge/Data-synthetic-64748b?style=flat-square)
+![Licence](https://img.shields.io/badge/Licence-MIT-2ea44f?style=flat-square)
+
+<p align="center">
+  <a href="https://megghasharma.github.io/credit-risk-ai/"><img src="docs/images/dashboard-portfolio.png" alt="Portfolio tab of the dashboard: applications, default rate, test ROC-AUC, default rate by credit score band and the model coefficients" width="900"></a>
+  <br><sub>The portfolio tab of the <a href="https://megghasharma.github.io/credit-risk-ai/">live dashboard</a>. Every figure comes from the data and code in this repository.</sub>
+</p>
 
 ## Overview
 
@@ -18,6 +24,18 @@ Scores small-business loan applications for default risk with scikit-learn and t
 - **App:** a Streamlit app with a portfolio view, application scoring, decision reports and model comparison.
 
 This is a portfolio project on synthetic data. It is not a lending system and has not been checked against any regulatory standard.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Synthetic applications<br/>data/generate_data.py"] --> B["Feature engineering<br/>src/features.py"]
+    B --> C["Three models compared<br/>5-fold CV and held-out test"]
+    C --> D["Deployed model<br/>best CV ROC-AUC"]
+    D --> E["Default probability<br/>for one application"]
+    E --> F["Decision report<br/>Claude API or rules"]
+    D --> G["scorer.js<br/>same model in the browser"]
+```
 
 ## Model performance
 
@@ -30,6 +48,11 @@ Overall default rate is **13.7%** (205 of 1,500). Test figures are on a held-out
 | Gradient Boosting | 0.804 | 0.781 ± 0.041 | 34.1% | 56.1% |
 
 With 41 defaults and 30 applications in the top 10%, the most any model could capture there is 73.2%.
+
+<p align="center">
+  <img src="docs/images/live-scoring.png" alt="Live scoring tab: an example application scored in the browser by the deployed model" width="900">
+  <br><sub>Live scoring: the deployed logistic regression runs in the browser through <code>docs/scorer.js</code>, checked against the Python model by <code>docs/check_scorer_parity.py</code>.</sub>
+</p>
 
 ## What the data shows
 
@@ -59,7 +82,8 @@ Default rates fall steadily with credit score, from 31.9% below 550 to 4.1% at 7
 │   ├── index.html                # Static dashboard (GitHub Pages)
 │   ├── build_dashboard_data.py   # Computes every figure shown on the dashboard
 │   ├── scorer.js                 # Runs the deployed model in the browser
-│   └── check_scorer_parity.py    # Checks scorer.js against the Python model
+│   ├── check_scorer_parity.py    # Checks scorer.js against the Python model
+│   └── images/                   # Screenshots used in this README
 ├── requirements.txt
 └── README.md
 ```
@@ -117,7 +141,7 @@ Example rule-based report for a £120,000 retail loan with a credit score of 580
 ## Author
 
 **Megha Sharma**, MSc Management (Business Analytics), Swansea University
-- [LinkedIn](https://linkedin.com/in/megha-sharma-6a47861a9)
+- [Portfolio](https://megghasharma.github.io) · [LinkedIn](https://www.linkedin.com/in/megha-sharma-6a47861a9/)
 
 ## Licence
 
