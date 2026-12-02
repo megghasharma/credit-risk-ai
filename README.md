@@ -20,6 +20,13 @@
 
 Scores small-business loan applications for default risk with scikit-learn and turns each score into a plain-English decision report with the Anthropic Claude API.
 
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.svg">
+  <img src="docs/images/cover-light.svg" alt="Illustration: a bank, a stack of coins and a loan application stamped approve or decline; a card shows the default rate falling as the credit score rises." width="760">
+</picture>
+</p>
+
 ## <img src="docs/images/icons/play.svg" width="26" height="26" align="absmiddle" alt=""> Demo
 
 <p align="center">
